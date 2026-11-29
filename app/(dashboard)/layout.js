@@ -53,6 +53,7 @@ function UserDisplay() {
 }
 
 const NAV_ITEMS = [
+  { href: "/", label: "Centro de pagos" },
   { href: "/payments", label: "Pagos", resource: "payments" },
   { href: "/clients", label: "Clientes", resource: "clients" },
   { href: "/services", label: "Servicios", resource: "services" },
@@ -76,7 +77,7 @@ function NavContent({ pathname, onNavClick, hideLogo }) {
   const { can, isLoading } = usePermissions();
   const visibleItems = isLoading
     ? NAV_ITEMS
-    : NAV_ITEMS.filter((item) => can(item.resource, "view"));
+    : NAV_ITEMS.filter((item) => !item.resource || can(item.resource, "view"));
   return (
     <>
       {!hideLogo && (
@@ -223,14 +224,15 @@ export default function DashboardLayout({ children }) {
   const isMobile = breakpoint === "mobile";
   const isTablet = breakpoint === "tablet";
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const isHome = usesHomeShell(pathname);
   const isHomeServices = pathname === "/";
+  const isHomeDetail = usesHomeShell(pathname) && !isHomeServices;
 
   const closeMobileMenu = useCallback(() => setMobileMenuOpen(false), []);
   const isTableScrollPage = usesTableScrollShell(pathname);
   const lockTableScroll = isTableScrollPage && !isMobile;
+  const lockMainScroll = isHomeServices || lockTableScroll;
 
-  if (isHome) {
+  if (isHomeDetail) {
     return (
       <PermissionsProvider>
         <div className="fixed inset-0 flex flex-col overflow-hidden bg-crema">
@@ -242,12 +244,8 @@ export default function DashboardLayout({ children }) {
           <div className="absolute right-6 top-6 z-20">
             <HomeUserMenu />
           </div>
-          <main
-            className={`relative flex min-h-0 flex-1 flex-col ${isHomeServices ? "overflow-hidden" : "overflow-y-auto"}`}
-          >
-            <div
-              className={`flex w-full flex-1 flex-col px-4 py-4 tablet:px-6 desktop:px-8 ${isHomeServices ? "min-h-0 overflow-hidden" : ""}`}
-            >
+          <main className="relative flex min-h-0 flex-1 flex-col overflow-y-auto">
+            <div className="flex w-full flex-1 flex-col px-4 py-4 tablet:px-6 desktop:px-8">
               {children}
             </div>
             <div className="shrink-0">
@@ -362,10 +360,10 @@ export default function DashboardLayout({ children }) {
       </aside>
 
       <main
-        className={`flex min-h-0 flex-1 flex-col tablet:min-w-0 ${lockTableScroll ? "overflow-hidden" : "overflow-y-auto"}`}
+        className={`flex min-h-0 flex-1 flex-col tablet:min-w-0 ${lockMainScroll ? "overflow-hidden" : "overflow-y-auto"}`}
       >
         <div
-          className={`w-full flex-1 p-4 tablet:p-6 desktop:p-8 ${lockTableScroll ? "flex min-h-0 flex-col overflow-hidden" : ""} ${isMobile ? "pt-20" : ""} ${isTablet ? "pt-10" : ""}`}
+          className={`w-full flex-1 p-4 tablet:p-6 desktop:p-8 ${lockMainScroll ? "flex min-h-0 flex-col overflow-hidden" : ""} ${isMobile ? "pt-20" : ""} ${isTablet ? "pt-10" : ""}`}
         >
           {children}
         </div>
