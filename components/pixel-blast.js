@@ -333,14 +333,13 @@ export default function PixelBlast({
   transparent = true,
   edgeFade = 0.5,
   noiseAmount = 0,
+  maxPixelRatio = 2,
 }) {
   const containerRef = useRef(null);
-  const visibilityRef = useRef({ visible: true });
+  const visibilityRef = useRef({ visible: true, reducedMotion: false });
   const speedRef = useRef(speed);
   const threeRef = useRef(null);
-  const propsRef = useRef({});
-
-  propsRef.current = {
+  const propsRef = useRef({
     variant,
     pixelSize,
     color,
@@ -361,7 +360,34 @@ export default function PixelBlast({
     transparent,
     edgeFade,
     noiseAmount,
-  };
+    maxPixelRatio,
+  });
+
+  useEffect(() => {
+    propsRef.current = {
+      variant,
+      pixelSize,
+      color,
+      antialias,
+      patternScale,
+      patternDensity,
+      liquid,
+      liquidStrength,
+      liquidRadius,
+      pixelSizeJitter,
+      enableRipples,
+      rippleIntensityScale,
+      rippleThickness,
+      rippleSpeed,
+      liquidWobbleSpeed,
+      autoPauseOffscreen,
+      speed,
+      transparent,
+      edgeFade,
+      noiseAmount,
+      maxPixelRatio,
+    };
+  });
 
   useEffect(() => {
     speedRef.current = speed;
@@ -391,6 +417,7 @@ export default function PixelBlast({
       transparent: isTransparent,
       edgeFade: fade,
       noiseAmount: noise,
+      maxPixelRatio: pixelRatioCap,
     } = propsRef.current;
 
     disposeThree(threeRef.current, container);
@@ -407,7 +434,9 @@ export default function PixelBlast({
     renderer.domElement.style.width = "100%";
     renderer.domElement.style.height = "100%";
     renderer.domElement.style.display = "block";
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setPixelRatio(
+      Math.min(window.devicePixelRatio || 1, pixelRatioCap ?? 2)
+    );
     container.appendChild(renderer.domElement);
     renderer.setClearColor(0x000000, isTransparent ? 0 : 1);
 
@@ -565,21 +594,11 @@ export default function PixelBlast({
       passive: true,
     });
 
+    const motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
     visibilityRef.current.visible = true;
-    const io = new IntersectionObserver(
-      ([entry]) => {
-        visibilityRef.current.visible = entry?.isIntersecting ?? true;
-      },
-      { threshold: 0 }
-    );
-    io.observe(container);
+    visibilityRef.current.reducedMotion = motionQuery.matches;
 
-    let raf = 0;
-    const animate = () => {
-      if (pauseOffscreen && !visibilityRef.current.visible) {
-        raf = requestAnimationFrame(animate);
-        return;
-      }
+    const renderFrame = () => {
       uniforms.uTime.value = timeOffset + clock.getElapsedTime() * speedRef.current;
       if (liquidEffect) {
         const uTime = liquidEffect.uniforms.get("uTime");
@@ -599,9 +618,69 @@ export default function PixelBlast({
       } else {
         renderer.render(scene, camera);
       }
-      raf = requestAnimationFrame(animate);
     };
-    raf = requestAnimationFrame(animate);
+
+    const canAnimate = () => {
+      if (visibilityRef.current.reducedMotion) return false;
+      if (document.hidden) return false;
+      if (pauseOffscreen && !visibilityRef.current.visible) return false;
+      return true;
+    };
+
+    let raf = 0;
+    const animate = () => {
+      raf = 0;
+      if (!canAnimate()) return;
+      renderFrame();
+      raf = requestAnimationFrame(animate);
+      if (threeRef.current) threeRef.current.raf = raf;
+    };
+
+    const startLoop = () => {
+      if (raf || !canAnimate()) return;
+      raf = requestAnimationFrame(animate);
+      if (threeRef.current) threeRef.current.raf = raf;
+    };
+
+    const stopLoop = () => {
+      if (!raf) return;
+      cancelAnimationFrame(raf);
+      raf = 0;
+      if (threeRef.current) threeRef.current.raf = 0;
+    };
+
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        visibilityRef.current.visible = entry?.isIntersecting ?? true;
+        if (visibilityRef.current.visible) startLoop();
+        else stopLoop();
+      },
+      { threshold: 0 }
+    );
+    io.observe(container);
+
+    const handleVisibilityChange = () => {
+      if (document.hidden) stopLoop();
+      else startLoop();
+    };
+    document.addEventListener("visibilitychange", handleVisibilityChange);
+
+    const handleMotionChange = () => {
+      visibilityRef.current.reducedMotion = motionQuery.matches;
+      if (motionQuery.matches) {
+        stopLoop();
+        renderFrame();
+        return;
+      }
+      startLoop();
+    };
+    motionQuery.addEventListener("change", handleMotionChange);
+
+    if (visibilityRef.current.reducedMotion) {
+      renderFrame();
+    } else {
+      startLoop();
+    }
 
     threeRef.current = {
       renderer,
@@ -621,6 +700,9 @@ export default function PixelBlast({
     };
 
     return () => {
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
+      motionQuery.removeEventListener("change", handleMotionChange);
+      stopLoop();
       disposeThree(threeRef.current, container);
       threeRef.current = null;
     };

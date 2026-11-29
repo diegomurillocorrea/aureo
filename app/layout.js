@@ -1,4 +1,5 @@
 import { Nunito_Sans, Geist_Mono } from "next/font/google";
+import { PwaRegister } from "@/components/pwa-register";
 import "./globals.css";
 
 const nunitoSans = Nunito_Sans({
@@ -18,9 +19,21 @@ export const metadata = {
     template: "Aureo | %s",
   },
   description: "Cobros al día, sin vueltas.",
+  appleWebApp: {
+    capable: true,
+    title: "Aureo",
+    statusBarStyle: "black",
+  },
   icons: {
     icon: "/brand/aureo.ico",
+    apple: "/icons/apple-touch-icon.png",
   },
+};
+
+export const viewport = {
+  width: "device-width",
+  initialScale: 1,
+  themeColor: "#163a4a",
 };
 
 export default function RootLayout({ children }) {
@@ -30,6 +43,7 @@ export default function RootLayout({ children }) {
         className={`${nunitoSans.variable} ${geistMono.variable} font-sans antialiased min-h-screen bg-crema text-tinta`}
       >
         {children}
+        <PwaRegister />
       </body>
     </html>
   );

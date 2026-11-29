@@ -129,7 +129,7 @@ export function PaymentMethodsView({ initialPaymentMethods, fetchError }) {
   return (
     <div className={tableViewRootClass}>
       <header className="shrink-0 space-y-1.5">
-        <div className="flex items-center justify-between gap-4">
+        <div className="flex flex-col items-stretch gap-3 lg:flex-row lg:items-center lg:justify-between">
           <div className="flex min-w-0 items-center gap-3">
             <span
               className="h-10 w-1 shrink-0 rounded-full bg-ambar"
@@ -150,7 +150,7 @@ export function PaymentMethodsView({ initialPaymentMethods, fetchError }) {
             </button>
           )}
         </div>
-        <p className="pl-4 text-sm text-marea tablet:text-base">
+        <p className="pl-4 text-sm text-tinta lg:text-marea tablet:text-base">
           Ver y gestionar métodos de pago disponibles.
           {paymentMethods.length > 0 ? (
             <>
@@ -226,7 +226,7 @@ export function PaymentMethodsView({ initialPaymentMethods, fetchError }) {
                 />
               </svg>
             </div>
-            <p className="text-sm text-marea">
+            <p className="text-sm text-tinta lg:text-marea">
               Aún no hay métodos de pago. Agrega tu primer método para comenzar.
             </p>
             {canCreate && (
@@ -242,7 +242,7 @@ export function PaymentMethodsView({ initialPaymentMethods, fetchError }) {
           </div>
         ) : filteredPaymentMethods.length === 0 ? (
           <div className="flex flex-col items-center justify-center gap-5 px-4 py-20 text-center">
-            <p className="text-sm text-marea">
+            <p className="text-sm text-tinta lg:text-marea">
               No se encontraron métodos de pago con ese criterio de búsqueda.
             </p>
             <button
@@ -262,13 +262,13 @@ export function PaymentMethodsView({ initialPaymentMethods, fetchError }) {
                 className="flex flex-col gap-2 px-4 py-4 first:pt-4 last:pb-4 transition-colors hover:bg-bruma/40 tablet:px-6"
               >
                 <div className="flex flex-col gap-0.5">
-                  <span className="text-xs font-medium text-marea" aria-hidden>
+                  <span className="text-xs font-medium text-tinta lg:text-marea" aria-hidden>
                     {index + 1}.
                   </span>
                   <span className="font-semibold text-tinta">
                     {method.name}
                   </span>
-                  <span className="text-xs text-marea">
+                  <span className="text-xs text-tinta lg:text-marea">
                     {formatDateEsSv(method.created_at)}
                   </span>
                 </div>
@@ -279,7 +279,7 @@ export function PaymentMethodsView({ initialPaymentMethods, fetchError }) {
                   deleteLabel={`Eliminar ${method.name}`}
                   onEdit={() => openEdit(method)}
                   onDelete={() => handleDeleteClick(method)}
-                  className="flex items-center gap-1 pt-2"
+                  className="flex items-center gap-2 pt-2 lg:gap-1"
                 />
               </li>
             ))}
@@ -349,7 +349,7 @@ export function PaymentMethodsView({ initialPaymentMethods, fetchError }) {
           aria-labelledby="payment-method-form-title"
         >
           <div
-            className="w-full max-w-md rounded-2xl border border-marea/20 bg-crema p-6 shadow-xl tablet:p-8"
+            className="max-h-[90dvh] w-full max-w-md overflow-y-auto rounded-2xl border border-marea/20 bg-crema p-6 shadow-xl tablet:p-8"
             onKeyDown={(e) => e.key === "Escape" && closeForm()}
           >
             <h2 id="payment-method-form-title" className="text-xl font-bold text-tinta">
@@ -432,7 +432,7 @@ export function PaymentMethodsView({ initialPaymentMethods, fetchError }) {
             <h2 id="delete-dialog-title" className="text-xl font-bold text-tinta">
               Eliminar método de pago
             </h2>
-            <p id="delete-dialog-desc" className="mt-2 text-sm text-marea">
+            <p id="delete-dialog-desc" className="mt-2 text-sm text-tinta lg:text-marea">
               ¿Estás seguro de que deseas eliminar{" "}
               <strong>{deleteTarget.name}</strong>
               ? Esta acción no se puede deshacer.

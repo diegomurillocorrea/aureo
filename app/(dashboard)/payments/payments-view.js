@@ -3,7 +3,18 @@
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useState, useCallback, useEffect, useRef } from "react";
 import { ActionIconButton } from "@/components/action-icon-button";
-import { Copy, LoaderCircle, MessageCircleMore, Pencil, Trash2 } from "lucide-react";
+import {
+  Calendar,
+  Check,
+  Copy,
+  Hash,
+  LoaderCircle,
+  MessageCircleMore,
+  Pencil,
+  Send,
+  Trash2,
+  User,
+} from "lucide-react";
 import { useBreakpoint } from "@/hooks/use-breakpoint";
 import {
   endOfDayEsSv,
@@ -17,7 +28,6 @@ import { formatAmount } from "@/lib/money";
 import {
   tableHeadClass,
   tableHeadCellClass,
-  tableMobileListClass,
   tableScrollBodyClass,
   tableViewRootClass,
   tableViewSectionClass,
@@ -220,7 +230,7 @@ const PERIOD_OPTIONS = [
 ];
 
 const filterControlClass =
-  "w-full min-w-40 rounded-xl border border-marea/20 bg-crema px-3 py-2.5 text-sm text-tinta transition-all duration-200 focus:border-marea focus:outline-none focus:ring-2 focus:ring-marea/20     ";
+  "w-full min-w-40 rounded-xl border border-marea/20 bg-crema px-3 py-2.5 text-base text-tinta transition-all duration-200 focus:border-marea focus:outline-none focus:ring-2 focus:ring-marea/20 lg:text-sm";
 
 const PERIOD_QUERY_VALUES = new Set([
   "semanal",
@@ -423,15 +433,239 @@ function isPaymentInRange(payment, range) {
   return createdAt >= range.from && createdAt <= range.to;
 }
 
-function StatusBadge({ status }) {
+function StatusBadge({ status, showIcon = false }) {
   const label = getPaymentStatusLabel(status);
+  const normalized = normalizePaymentStatus(status);
+  const showCheck =
+    showIcon &&
+    (normalized === PAYMENT_STATUS_SENT || normalized === PAYMENT_STATUS_PAID);
+
   return (
     <span
-      className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-medium ${getStatusBadgeClass(status)}`}
+      className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-medium ${getStatusBadgeClass(status)}`}
       aria-label={`Estado: ${label}`}
     >
+      {showCheck ? <Check className="h-3.5 w-3.5 shrink-0" aria-hidden /> : null}
       {label}
     </span>
+  );
+}
+
+function formatPaymentCardDateTime(isoString) {
+  return formatDateTimeEsSv(isoString).replace(" - ", " • ");
+}
+
+function PaymentMobileInfoRow({
+  icon,
+  label,
+  value,
+  copyValue,
+  copyLabel,
+  onCopied,
+  onCopyError,
+}) {
+  return (
+    <div className="flex items-center gap-3 px-4 py-3">
+      <span
+        className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-bruma text-marea"
+        aria-hidden
+      >
+        {icon}
+      </span>
+      <div className="min-w-0 flex-1">
+        <p className="text-xs font-medium text-marea">{label}</p>
+        <p className="truncate text-sm font-semibold text-tinta">{value}</p>
+      </div>
+      <CopyIconButton
+        value={copyValue}
+        label={copyLabel}
+        onCopied={onCopied}
+        onError={onCopyError}
+      />
+    </div>
+  );
+}
+
+function PaymentMobileActions({
+  payment,
+  canEdit,
+  canDelete,
+  onEdit,
+  onDelete,
+  onSendWhatsAppConfirmation,
+  sendingWhatsAppPaymentIds,
+}) {
+  const items = [];
+
+  if (canEdit) {
+    items.push({
+      id: "edit",
+      label: "Editar",
+      ariaLabel: "Editar",
+      toneClass: "text-marea hover:bg-bruma/60",
+      onClick: () => onEdit(payment),
+      disabled: false,
+      icon: <Pencil className="h-4 w-4" aria-hidden />,
+    });
+  }
+
+  if (canDelete) {
+    items.push({
+      id: "delete",
+      label: "Eliminar",
+      ariaLabel: "Eliminar",
+      toneClass: "text-red-600 hover:bg-red-50",
+      onClick: () => onDelete(payment),
+      disabled: false,
+      icon: <Trash2 className="h-4 w-4" aria-hidden />,
+    });
+  }
+
+  if (canShowWhatsAppConfirmation(payment)) {
+    const isSendingWhatsApp = sendingWhatsAppPaymentIds.has(payment.id);
+    const isAlreadySent =
+      normalizePaymentStatus(payment?.status) === PAYMENT_STATUS_SENT;
+    items.push({
+      id: "whatsapp-confirmation",
+      label: "Enviar por WhatsApp",
+      ariaLabel: isAlreadySent
+        ? "Volver a abrir la confirmación en WhatsApp"
+        : "Enviar por WhatsApp",
+      toneClass: "text-marea hover:bg-bruma/60",
+      onClick: () => onSendWhatsAppConfirmation(payment),
+      disabled: isSendingWhatsApp,
+      icon: isSendingWhatsApp ? (
+        <LoaderCircle className="h-4 w-4 animate-spin" aria-hidden />
+      ) : (
+        <Send className="h-4 w-4" aria-hidden />
+      ),
+    });
+  }
+
+  if (items.length === 0) {
+    return (
+      <p className="px-4 py-3 text-center text-sm text-marea" role="status">
+        Sin acciones disponibles
+      </p>
+    );
+  }
+
+  return (
+    <div className="flex">
+      {items.map((item, index) => (
+        <button
+          key={item.id}
+          type="button"
+          onClick={item.onClick}
+          disabled={item.disabled}
+          aria-label={item.ariaLabel}
+          className={`flex min-h-14 flex-1 flex-col items-center justify-center gap-1 px-2 py-3 text-center text-xs font-medium leading-tight transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-marea/50 disabled:cursor-not-allowed disabled:opacity-50 ${item.toneClass} ${index > 0 ? "border-l border-marea/15" : ""}`}
+        >
+          {item.icon}
+          <span>{item.label}</span>
+        </button>
+      ))}
+    </div>
+  );
+}
+
+function PaymentMobileCard({
+  payment,
+  index,
+  onCopied,
+  onCopyError,
+  ...actionHandlers
+}) {
+  const clientName = getPaymentClientName(payment);
+  const accountNumber = getPaymentAccountNumber(payment) || "—";
+  const serviceName = getPaymentServiceName(payment);
+  const serviceLink = getPaymentServiceLink(payment);
+  const imageUrl = getPaymentServiceImageUrl(payment);
+
+  return (
+    <article
+      className="overflow-hidden rounded-2xl border border-marea/15 bg-crema shadow-sm"
+      aria-label={`Pago ${index + 1}${serviceName ? `: ${serviceName}` : ""}`}
+    >
+      <div className="flex items-center gap-2.5 px-4 pb-3 pt-4">
+        <span
+          className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-bruma text-xs font-semibold tabular-nums text-tinta"
+          aria-hidden
+        >
+          {index + 1}.
+        </span>
+        <div className="flex min-w-0 flex-1 items-center gap-2.5">
+          <ServiceImageThumb
+            url={imageUrl}
+            size="h-9 w-9"
+            rounded="rounded-full"
+            href={serviceLink}
+            serviceName={serviceName || "servicio"}
+          />
+          {serviceName ? (
+            <>
+              <span className="h-5 w-px shrink-0 bg-marea/20" aria-hidden />
+              <p className="min-w-0 truncate text-sm font-semibold uppercase tracking-wide text-tinta">
+                {serviceName}
+              </p>
+            </>
+          ) : null}
+        </div>
+        <StatusBadge status={payment.status} showIcon />
+      </div>
+
+      <div className="border-t border-marea/15">
+        <PaymentMobileInfoRow
+          icon={<User className="h-4 w-4" />}
+          label="Cliente"
+          value={clientName}
+          copyValue={clientName}
+          copyLabel="Copiar nombre del cliente"
+          onCopied={onCopied}
+          onCopyError={onCopyError}
+        />
+      </div>
+
+      <div className="border-t border-marea/15">
+        <PaymentMobileInfoRow
+          icon={<Hash className="h-4 w-4" />}
+          label="Número de servicio"
+          value={accountNumber}
+          copyValue={accountNumber}
+          copyLabel="Copiar número de servicio"
+          onCopied={onCopied}
+          onCopyError={onCopyError}
+        />
+      </div>
+
+      <div className="px-4 py-3">
+        <div className="grid grid-cols-2 overflow-hidden rounded-xl bg-bruma/70">
+          <div className="px-3 py-3">
+            <p className="text-xs font-medium text-marea">Monto</p>
+            <p className="mt-0.5 text-base font-semibold tabular-nums text-tinta">
+              {formatAmount(payment.total_amount)}
+            </p>
+          </div>
+          <div className="border-l border-marea/20 px-3 py-3">
+            <p className="text-xs font-medium text-marea">Comisión</p>
+            <p className="mt-0.5 text-base font-semibold tabular-nums text-marea">
+              {formatAmount(payment.commission)}
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div className="flex items-center gap-2 px-4 pb-3 text-sm text-marea">
+        <Calendar className="h-4 w-4 shrink-0 text-marea" aria-hidden />
+        <time dateTime={payment.created_at || undefined}>
+          {formatPaymentCardDateTime(payment.created_at)}
+        </time>
+      </div>
+
+      <div className="border-t border-marea/15">
+        <PaymentMobileActions payment={payment} {...actionHandlers} />
+      </div>
+    </article>
   );
 }
 
@@ -454,11 +688,11 @@ function CopyIconButton({ value, label, onCopied, onError }) {
     <button
       type="button"
       onClick={handleClick}
-      className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-marea transition-colors hover:bg-bruma hover:text-tinta focus:outline-none focus-visible:ring-2 focus-visible:ring-marea/50"
+      className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-marea transition-colors hover:bg-bruma hover:text-tinta focus:outline-none focus-visible:ring-2 focus-visible:ring-marea/50 lg:h-7 lg:w-7"
       aria-label={label}
       title={label}
     >
-      <Copy className="h-3.5 w-3.5" aria-hidden />
+      <Copy className="h-4 w-4 lg:h-3.5 lg:w-3.5" aria-hidden />
     </button>
   );
 }
@@ -532,11 +766,11 @@ function PaymentActions({
   }
 
   if (items.length === 0) {
-    return <span className="text-sm text-marea">—</span>;
+    return <span className="text-sm text-tinta lg:text-marea">—</span>;
   }
 
   return (
-    <div className="flex flex-nowrap items-center justify-center gap-0.5">
+    <div className="flex flex-wrap items-center justify-start gap-2 lg:flex-nowrap lg:justify-center lg:gap-0.5">
       {items.map((item) => (
         <span key={item.id} className="inline-flex">
           {item.node}
@@ -557,7 +791,7 @@ function ServicioCell({ payment, onCopied, onCopyError }) {
     <div className="flex min-w-0 items-start gap-3 text-left">
       <ServiceImageThumb
         url={imageUrl}
-        size="h-10 w-10"
+        size="h-11 w-11 lg:h-10 lg:w-10"
         rounded="rounded-full"
         href={serviceLink}
         serviceName={serviceName || "servicio"}
@@ -569,7 +803,7 @@ function ServicioCell({ payment, onCopied, onCopyError }) {
           </p>
         ) : null}
         <div className="flex min-w-0 items-center gap-1">
-          <p className="min-w-0 truncate text-sm text-marea">
+          <p className="min-w-0 truncate text-sm text-tinta lg:text-marea">
             <span className="font-medium text-marea">
               Cliente:{" "}
             </span>
@@ -583,15 +817,15 @@ function ServicioCell({ payment, onCopied, onCopyError }) {
           />
         </div>
         <div className="flex min-w-0 items-center gap-1">
-          <p className="min-w-0 truncate text-sm text-marea">
+          <p className="min-w-0 truncate text-sm text-tinta lg:text-marea">
             <span className="font-medium text-marea">
-              ID:{" "}
+              Número de servicio:{" "}
             </span>
             {accountNumber}
           </p>
           <CopyIconButton
             value={accountNumber}
-            label="Copiar ID de servicio"
+            label="Copiar número de servicio"
             onCopied={onCopied}
             onError={onCopyError}
           />
@@ -1146,7 +1380,7 @@ export function PaymentsView({ initialPayments, initialPaymentMethods, fetchErro
                 />
               </svg>
             </div>
-            <p className="text-sm text-marea">
+            <p className="text-sm text-tinta lg:text-marea">
               {allPayments.length === 0
                 ? "No hay pagos para mostrar."
                 : "No hay pagos en el período seleccionado."}
@@ -1157,50 +1391,21 @@ export function PaymentsView({ initialPayments, initialPaymentMethods, fetchErro
             className="flex flex-col items-center justify-center gap-4 px-4 py-16 text-center"
             role="status"
           >
-            <p className="text-sm text-marea">
+            <p className="text-sm text-tinta lg:text-marea">
               No se encontraron pagos que coincidan con la búsqueda.
             </p>
           </div>
         ) : isMobile ? (
-          <ul className={tableMobileListClass}>
+          <ul className="flex flex-col gap-4 bg-bruma/40 p-4">
             {filteredPayments.map((payment, index) => (
-              <li
-                key={payment.id}
-                className="space-y-4 px-5 py-5 transition-colors hover:bg-bruma/40"
-              >
-                <div className="flex flex-col gap-0.5">
-                  <span
-                    className="text-xs font-medium text-marea"
-                    aria-hidden
-                  >
-                    {index + 1}.
-                  </span>
-                  <ServicioCell
-                    payment={payment}
-                    onCopied={handleCopied}
-                    onCopyError={handleCopyError}
-                  />
-                </div>
-                <div className="flex flex-col gap-3 text-sm leading-relaxed">
-                  <div className="flex flex-wrap items-center gap-x-5 gap-y-2.5">
-                    <span className="font-medium text-tinta">
-                      Monto: {formatAmount(payment.total_amount)}
-                    </span>
-                    <span className="text-marea">
-                      Comisión: {formatAmount(payment.commission)}
-                    </span>
-                    <StatusBadge status={payment.status} />
-                  </div>
-                  <span className="text-marea">
-                    {formatDateTimeEsSv(payment.created_at)}
-                  </span>
-                </div>
-                <div className="pt-1">
-                  <PaymentActions
-                    payment={payment}
-                    {...actionHandlers}
-                  />
-                </div>
+              <li key={payment.id}>
+                <PaymentMobileCard
+                  payment={payment}
+                  index={index}
+                  onCopied={handleCopied}
+                  onCopyError={handleCopyError}
+                  {...actionHandlers}
+                />
               </li>
             ))}
           </ul>
@@ -1334,7 +1539,7 @@ export function PaymentsView({ initialPayments, initialPaymentMethods, fetchErro
             <button
               type="button"
               onClick={() => setWhatsAppFeedback(null)}
-              className="shrink-0 rounded p-1 hover:bg-black/5"
+              className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded p-1 hover:bg-black/5 lg:min-h-0 lg:min-w-0"
               aria-label="Cerrar"
             >
               <span aria-hidden>×</span>
@@ -1365,11 +1570,11 @@ export function PaymentsView({ initialPayments, initialPaymentMethods, fetchErro
           aria-labelledby="delete-dialog-title"
           aria-describedby="delete-dialog-desc"
         >
-          <div className="w-full max-w-sm rounded-2xl border border-marea/20 bg-crema p-6 shadow-xl">
+          <div className="max-h-[90dvh] w-full max-w-sm overflow-y-auto rounded-2xl border border-marea/20 bg-crema p-6 shadow-xl">
             <h2 id="delete-dialog-title" className="text-xl font-bold text-tinta">
               Eliminar pago
             </h2>
-            <p id="delete-dialog-desc" className="mt-2 text-sm text-marea">
+            <p id="delete-dialog-desc" className="mt-2 text-sm text-tinta lg:text-marea">
               ¿Eliminar el pago de{" "}
               <strong>{formatAmount(deleteTarget.total_amount)}</strong>? Esta acción no se
               puede deshacer.

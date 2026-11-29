@@ -1,5 +1,5 @@
 const actionIconBaseClass =
-  "inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-marea/50 disabled:cursor-not-allowed disabled:opacity-50"
+  "inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-marea/50 disabled:cursor-not-allowed disabled:opacity-50 lg:h-9 lg:w-9"
 
 export function ActionIconButton({
   label,

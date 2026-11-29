@@ -168,7 +168,7 @@ function ClientSearchResultRow({ client, isSelected, onSelect }) {
         aria-pressed={isSelected}
       >
         <span
-          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-bruma bg-bruma text-sm font-semibold text-marea"
+          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-bruma bg-bruma text-sm font-semibold text-tinta lg:text-marea"
           aria-hidden
         >
           {(client?.name ?? "?").charAt(0).toUpperCase()}
@@ -176,7 +176,7 @@ function ClientSearchResultRow({ client, isSelected, onSelect }) {
         <span className="min-w-0 flex-1">
           <span className="block truncate text-sm font-medium">{fullName}</span>
           {phone ? (
-            <span className="block truncate text-xs text-marea">
+            <span className="block truncate text-xs text-tinta lg:text-marea">
               {phone}
             </span>
           ) : null}
@@ -425,7 +425,7 @@ function HomeSearchView({ service }) {
     if (isLinking) {
       resultsStatus = (
         <p
-          className="px-4 py-6 text-center text-sm text-marea"
+          className="px-4 py-6 text-center text-sm text-tinta lg:text-marea"
           role="status"
           aria-live="polite"
         >
@@ -435,7 +435,7 @@ function HomeSearchView({ service }) {
     } else if (trimmedClientQuery.length < MIN_SEARCH_LENGTH) {
       resultsStatus = (
         <p
-          className="px-4 py-6 text-center text-sm text-marea"
+          className="px-4 py-6 text-center text-sm text-tinta lg:text-marea"
           role="status"
         >
           Escribe al menos {MIN_SEARCH_LENGTH} caracteres para buscar un cliente
@@ -444,7 +444,7 @@ function HomeSearchView({ service }) {
     } else if (isClientLoading) {
       resultsStatus = (
         <p
-          className="px-4 py-6 text-center text-sm text-marea"
+          className="px-4 py-6 text-center text-sm text-tinta lg:text-marea"
           role="status"
           aria-live="polite"
         >
@@ -459,7 +459,7 @@ function HomeSearchView({ service }) {
               {clientError}
             </p>
           ) : null}
-          <p className="text-center text-sm text-marea">
+          <p className="text-center text-sm text-tinta lg:text-marea">
             No se encontraron clientes
           </p>
         </div>
@@ -479,7 +479,7 @@ function HomeSearchView({ service }) {
   } else if (isReassigning) {
     resultsStatus = (
       <p
-        className="px-4 py-6 text-center text-sm text-marea"
+        className="px-4 py-6 text-center text-sm text-tinta lg:text-marea"
         role="status"
         aria-live="polite"
       >
@@ -489,7 +489,7 @@ function HomeSearchView({ service }) {
   } else if (trimmedQuery.length < MIN_SEARCH_LENGTH) {
     resultsStatus = (
       <p
-        className="px-4 py-6 text-center text-sm text-marea"
+        className="px-4 py-6 text-center text-sm text-tinta lg:text-marea"
         role="status"
       >
         Escribe al menos {MIN_SEARCH_LENGTH} caracteres para buscar
@@ -498,7 +498,7 @@ function HomeSearchView({ service }) {
   } else if (isLoading) {
     resultsStatus = (
       <p
-        className="px-4 py-6 text-center text-sm text-marea"
+        className="px-4 py-6 text-center text-sm text-tinta lg:text-marea"
         role="status"
         aria-live="polite"
       >
@@ -508,7 +508,7 @@ function HomeSearchView({ service }) {
   } else if (results.length === 0) {
     resultsStatus = (
       <div className="flex flex-col items-center gap-4 px-4 py-6" role="status">
-        <p className="text-center text-sm text-marea">
+        <p className="text-center text-sm text-tinta lg:text-marea">
           No se encontraron cuentas
         </p>
         {!isChangingPaymentClient ? (
@@ -554,7 +554,7 @@ function HomeSearchView({ service }) {
           </ServiceLogoLink>
         </div>
 
-        <p className="mb-4 max-w-md text-center text-sm font-medium text-marea tablet:text-base">
+        <p className="mb-4 max-w-md text-center text-sm font-medium text-tinta lg:text-marea tablet:text-base">
           {isLinkingClient
             ? `Busca el cliente para vincular la cuenta ${accountToLink}`
             : isChangingPaymentClient
@@ -607,7 +607,7 @@ function HomeSearchView({ service }) {
         )}
 
         <div className="mb-4 flex w-full flex-col items-center gap-2">
-          <p className="text-center text-xs text-marea">
+          <p className="text-center text-xs text-tinta lg:text-marea">
             {serviceName}
             {isLinkingClient && accountToLink ? ` · Cuenta ${accountToLink}` : ""}
           </p>
@@ -616,7 +616,7 @@ function HomeSearchView({ service }) {
               type="button"
               onClick={handleCancelLinkClient}
               disabled={isLinking}
-              className="inline-flex min-h-9 items-center justify-center rounded-xl px-3 text-sm font-medium text-marea transition-colors hover:bg-bruma hover:text-tinta focus:outline-none focus:ring-2 focus:ring-marea/50 focus:ring-offset-2 disabled:opacity-50"
+              className="inline-flex min-h-9 items-center justify-center rounded-xl px-3 text-sm font-medium text-tinta lg:text-marea transition-colors hover:bg-bruma hover:text-tinta focus:outline-none focus:ring-2 focus:ring-marea/50 focus:ring-offset-2 disabled:opacity-50"
               aria-label="Cancelar vinculación con cliente"
             >
               Cancelar
@@ -703,7 +703,7 @@ export { HomeSearchView, HomeSearchViewSkeleton };
 export function HomeViewSkeleton() {
   return (
     <div
-      className="mx-auto flex h-full min-h-0 w-full max-w-5xl flex-col items-center px-1 pt-8 tablet:pt-12 desktop:pt-14"
+      className="mx-auto flex h-full min-h-0 w-full max-w-5xl flex-col items-center px-1 pt-2 tablet:pt-12 desktop:pt-14"
       aria-busy="true"
       aria-live="polite"
     >
@@ -731,7 +731,7 @@ export function HomeViewSkeleton() {
 
 export function HomeView({ services, fetchError }) {
   return (
-    <div className="mx-auto flex h-full min-h-0 w-full max-w-5xl flex-col items-center px-1 pt-8 tablet:pt-12 desktop:pt-14">
+    <div className="mx-auto flex h-full min-h-0 w-full max-w-5xl flex-col items-center px-1 pt-2 tablet:pt-12 desktop:pt-14">
       <div
         className="mb-4 w-[min(100%,16vw)] min-w-36 shrink-0 tablet:mb-6 tablet:min-w-44"
         role="group"
@@ -775,7 +775,7 @@ export function HomeView({ services, fetchError }) {
                 />
               </svg>
             </div>
-            <p className="text-sm text-marea">
+            <p className="text-sm text-tinta lg:text-marea">
               Aún no hay servicios disponibles.
             </p>
           </div>

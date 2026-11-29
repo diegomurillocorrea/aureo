@@ -8,7 +8,7 @@ export function TableEditDeleteActions({
   deleteLabel,
   onEdit,
   onDelete,
-  className = "flex items-center gap-1",
+  className = "flex items-center gap-2 lg:gap-1",
   deleteDisabled,
 }) {
   if (!canEdit && !canDelete) return null

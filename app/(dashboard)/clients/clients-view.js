@@ -560,7 +560,7 @@ export function ClientsView({ initialClients, fetchError }) {
             </button>
           )}
         </div>
-        <p className="pl-4 text-sm text-marea tablet:text-base">
+        <p className="pl-4 text-sm text-tinta lg:text-marea tablet:text-base">
           Ver y gestionar clientes. Agregar o editar clientes y asignar servicios.
           {clients.length > 0 ? (
             <>
@@ -636,7 +636,7 @@ export function ClientsView({ initialClients, fetchError }) {
                 />
               </svg>
             </div>
-            <p className="text-sm text-marea">
+            <p className="text-sm text-tinta lg:text-marea">
               Aún no hay clientes. Agrega tu primer cliente para comenzar.
             </p>
             {canCreate && (
@@ -652,7 +652,7 @@ export function ClientsView({ initialClients, fetchError }) {
           </div>
         ) : filteredClients.length === 0 ? (
           <div className="flex flex-col items-center justify-center gap-5 px-4 py-20 text-center">
-            <p className="text-sm text-marea">
+            <p className="text-sm text-tinta lg:text-marea">
               No se encontraron clientes con ese criterio de búsqueda.
             </p>
             <button
@@ -672,21 +672,21 @@ export function ClientsView({ initialClients, fetchError }) {
                 className="flex flex-col gap-2 px-4 py-4 first:pt-4 last:pb-4 transition-colors hover:bg-bruma/40 tablet:px-6"
               >
                 <div className="flex flex-col gap-0.5">
-                  <span className="text-xs font-medium text-marea" aria-hidden>
+                  <span className="text-xs font-medium text-tinta lg:text-marea" aria-hidden>
                     {index + 1}.
                   </span>
                   <span className="font-semibold text-tinta">
                     {client.name} {client.last_name}
                   </span>
-                  <span className="text-sm text-marea">
+                  <span className="text-sm text-tinta lg:text-marea">
                     {formatClientPhoneDisplay(client.phone_number) || "—"}
                   </span>
                   {client.reference && (
-                    <span className="text-xs text-marea">
+                    <span className="text-xs text-tinta lg:text-marea">
                       Ref: {client.reference}
                     </span>
                   )}
-                  <span className="text-xs text-marea">
+                  <span className="text-xs text-tinta lg:text-marea">
                     {formatDateEsSv(client.created_at)}
                   </span>
                 </div>
@@ -697,7 +697,7 @@ export function ClientsView({ initialClients, fetchError }) {
                   deleteLabel={`Eliminar ${client.name} ${client.last_name}`}
                   onEdit={() => openEdit(client)}
                   onDelete={() => handleDeleteClick(client)}
-                  className="flex items-center gap-1 pt-2"
+                  className="flex items-center gap-2 pt-2 lg:gap-1"
                 />
               </li>
             ))}
@@ -707,22 +707,22 @@ export function ClientsView({ initialClients, fetchError }) {
             <table className="w-full text-left text-sm" role="grid">
               <thead className={tableHeadClass}>
                 <tr className="border-b border-bruma">
-                  <th className="w-12 px-2 py-3.5 font-semibold text-tinta tablet:px-4" scope="col">
+                  <th className="hidden w-12 px-2 py-3.5 font-semibold text-tinta lg:table-cell tablet:px-4" scope="col">
                     #
                   </th>
                   <th className="px-4 py-3.5 font-semibold text-tinta tablet:px-6">
                     Nombre
                   </th>
-                  <th className="px-4 py-3.5 font-semibold text-tinta tablet:px-6">
+                  <th className="hidden px-4 py-3.5 font-semibold text-tinta lg:table-cell tablet:px-6">
                     Apellido
                   </th>
                   <th className="px-4 py-3.5 font-semibold text-tinta tablet:px-6">
                     Teléfono
                   </th>
-                  <th className="px-4 py-3.5 font-semibold text-tinta tablet:px-6">
+                  <th className="hidden px-4 py-3.5 font-semibold text-tinta lg:table-cell tablet:px-6">
                     Referencia
                   </th>
-                  <th className="px-4 py-3.5 font-semibold text-tinta tablet:px-6">
+                  <th className="hidden px-4 py-3.5 font-semibold text-tinta lg:table-cell tablet:px-6">
                     Creado
                   </th>
                   {(canEdit || canDelete) && (
@@ -738,22 +738,22 @@ export function ClientsView({ initialClients, fetchError }) {
                     key={client.id}
                     className="border-b border-bruma last:border-0 transition-colors hover:bg-bruma/40"
                   >
-                    <td className="w-12 px-2 py-3.5 text-marea tablet:px-4" aria-label={`Fila ${index + 1}`}>
+                    <td className="hidden w-12 px-2 py-3.5 text-marea lg:table-cell tablet:px-4" aria-label={`Fila ${index + 1}`}>
                       {index + 1}
                     </td>
                     <td className="px-4 py-3.5 font-medium text-tinta tablet:px-6">
                       {client.name}
                     </td>
-                    <td className="px-4 py-3.5 text-tinta tablet:px-6">
+                    <td className="hidden px-4 py-3.5 text-tinta lg:table-cell tablet:px-6">
                       {client.last_name}
                     </td>
                     <td className="px-4 py-3.5 text-marea tablet:px-6">
                       {formatClientPhoneDisplay(client.phone_number) || "—"}
                     </td>
-                    <td className="px-4 py-3.5 text-marea tablet:px-6">
+                    <td className="hidden px-4 py-3.5 text-marea lg:table-cell tablet:px-6">
                       {client.reference || "—"}
                     </td>
-                    <td className="px-4 py-3.5 text-marea tablet:px-6">
+                    <td className="hidden px-4 py-3.5 text-marea lg:table-cell tablet:px-6">
                       {formatDateEsSv(client.created_at)}
                     </td>
                     {(canEdit || canDelete) && (
@@ -847,7 +847,7 @@ export function ClientsView({ initialClients, fetchError }) {
                 >
                   Número de teléfono
                 </label>
-                <div className="flex overflow-hidden rounded-xl border border-marea/20 bg-crema focus-within:border-marea focus-within:ring-2 focus-within:ring-marea/20">
+                <div className="flex flex-col gap-2 rounded-xl border border-marea/20 bg-crema focus-within:border-marea focus-within:ring-2 focus-within:ring-marea/20 md:flex-row md:gap-0 md:overflow-hidden">
                   <label className="sr-only" htmlFor="client-phone-country">
                     País del teléfono
                   </label>
@@ -863,7 +863,7 @@ export function ClientsView({ initialClients, fetchError }) {
                       }))
                     }
                     disabled={isSubmitting}
-                    className="shrink-0 border-0 border-r border-bruma bg-crema px-2 py-2.5 text-sm font-medium text-tinta focus:outline-none focus:ring-0 disabled:opacity-50"
+                    className="w-full border-0 border-b border-bruma bg-crema px-2 py-2.5 text-base font-medium text-tinta focus:outline-none focus:ring-0 disabled:opacity-50 md:w-auto md:shrink-0 md:border-b-0 md:border-r lg:text-sm"
                   >
                     {CLIENT_PHONE_COUNTRIES.map((country) => (
                       <option key={country.code} value={country.code}>
@@ -871,39 +871,41 @@ export function ClientsView({ initialClients, fetchError }) {
                       </option>
                     ))}
                   </select>
-                  <span
-                    className="flex shrink-0 items-center border-r border-bruma bg-crema px-3 text-sm font-medium text-marea"
-                    aria-hidden
-                  >
-                    +
-                    {getClientPhoneCountryConfig(formData.phone_country)?.callingCode ??
-                      "503"}
-                  </span>
-                  <input
-                    id="client-phone"
-                    type="tel"
-                    inputMode="numeric"
-                    autoComplete="tel-national"
-                    placeholder={
-                      formData.phone_country === "US" ? "000 000 0000" : "0000 0000"
-                    }
-                    value={formatLocalClientPhoneInput(
-                      formData.phone_number,
-                      formData.phone_country
-                    )}
-                    onChange={(e) => {
-                      setFormData((prev) => ({
-                        ...prev,
-                        phone_number: extractLocalClientPhoneDigits(
-                          e.target.value,
-                          prev.phone_country
-                        ),
-                      }));
-                    }}
-                    disabled={isSubmitting}
-                    className="w-full border-0 bg-transparent px-4 py-2.5 text-tinta placeholder-marea/60 focus:outline-none focus:ring-0 disabled:opacity-50"
-                    aria-label="Número de teléfono"
-                  />
+                  <div className="flex min-w-0 flex-1">
+                    <span
+                      className="flex shrink-0 items-center border-r border-bruma bg-crema px-3 text-base font-medium text-tinta lg:text-marea lg:text-sm"
+                      aria-hidden
+                    >
+                      +
+                      {getClientPhoneCountryConfig(formData.phone_country)?.callingCode ??
+                        "503"}
+                    </span>
+                    <input
+                      id="client-phone"
+                      type="tel"
+                      inputMode="numeric"
+                      autoComplete="tel-national"
+                      placeholder={
+                        formData.phone_country === "US" ? "000 000 0000" : "0000 0000"
+                      }
+                      value={formatLocalClientPhoneInput(
+                        formData.phone_number,
+                        formData.phone_country
+                      )}
+                      onChange={(e) => {
+                        setFormData((prev) => ({
+                          ...prev,
+                          phone_number: extractLocalClientPhoneDigits(
+                            e.target.value,
+                            prev.phone_country
+                          ),
+                        }));
+                      }}
+                      disabled={isSubmitting}
+                      className="min-w-0 flex-1 border-0 bg-transparent px-4 py-2.5 text-tinta placeholder-marea/60 focus:outline-none focus:ring-0 disabled:opacity-50"
+                      aria-label="Número de teléfono"
+                    />
+                  </div>
                 </div>
               </div>
               <div>
@@ -959,18 +961,18 @@ export function ClientsView({ initialClients, fetchError }) {
                     </button>
                   )}
                 </div>
-                <p className="mb-4 text-xs text-marea">
+                <p className="mb-4 text-xs text-tinta lg:text-marea">
                   {isEditing
                     ? "Vincular o desvincular servicios. Puedes agregar múltiples cuentas por servicio (ej. dos cuentas de Claro con diferentes números de cuenta/recibo)."
                     : "Agrega servicios que se vincularán automáticamente al crear el cliente."}
                 </p>
 
                 {servicesLoading ? (
-                  <p className="text-sm text-marea">
+                  <p className="text-sm text-tinta lg:text-marea">
                     Cargando servicios…
                   </p>
                 ) : servicesList.length === 0 ? (
-                  <p className="text-sm text-marea">
+                  <p className="text-sm text-tinta lg:text-marea">
                     Aún no hay servicios definidos. Agrega servicios en la
                     sección de Servicios primero.
                   </p>
@@ -1021,7 +1023,7 @@ export function ClientsView({ initialClients, fetchError }) {
                                           if (e.key === "Escape") handleCancelEdit();
                                         }}
                                         disabled={isSavingEdit}
-                                        className="mt-1 w-full rounded-lg border border-marea/20 bg-crema px-2 py-1 text-sm text-tinta placeholder-marea/60 focus:border-marea focus:outline-none focus:ring-2 focus:ring-marea/20 disabled:opacity-50"
+                                        className="mt-1 w-full rounded-lg border border-marea/20 bg-crema px-2 py-1 text-base text-tinta placeholder-marea/60 focus:border-marea focus:outline-none focus:ring-2 focus:ring-marea/20 disabled:opacity-50 lg:text-sm"
                                         placeholder="Número de cuenta/recibo"
                                         aria-label="Editar número de cuenta/recibo"
                                         autoFocus
@@ -1033,7 +1035,7 @@ export function ClientsView({ initialClients, fetchError }) {
                                       )}
                                     </>
                                   ) : (
-                                    <span className="truncate text-xs text-marea">
+                                    <span className="truncate text-xs text-tinta lg:text-marea">
                                       {item.accountNumber}
                                     </span>
                                   )}
@@ -1046,7 +1048,7 @@ export function ClientsView({ initialClients, fetchError }) {
                                       type="button"
                                       onClick={() => handleSaveEdit(item)}
                                       disabled={isSavingEdit}
-                                      className="text-xs font-medium text-marea hover:underline disabled:opacity-50"
+                                      className="text-xs font-medium text-tinta lg:text-marea hover:underline disabled:opacity-50"
                                       aria-label={`Guardar ${item.accountNumber}`}
                                     >
                                       {isSavingEdit ? "…" : "Guardar"}
@@ -1055,7 +1057,7 @@ export function ClientsView({ initialClients, fetchError }) {
                                       type="button"
                                       onClick={handleCancelEdit}
                                       disabled={isSavingEdit}
-                                      className="text-xs font-medium text-marea hover:underline disabled:opacity-50"
+                                      className="text-xs font-medium text-tinta lg:text-marea hover:underline disabled:opacity-50"
                                       aria-label="Cancelar edición"
                                     >
                                       Cancelar
@@ -1068,7 +1070,7 @@ export function ClientsView({ initialClients, fetchError }) {
                                         type="button"
                                         onClick={() => handleOpenReassign(item)}
                                         disabled={isUnlinking}
-                                        className="text-xs font-medium text-marea hover:underline disabled:opacity-50"
+                                        className="text-xs font-medium text-tinta lg:text-marea hover:underline disabled:opacity-50"
                                         aria-label={`Reasignar ${item.accountNumber} a otro cliente`}
                                       >
                                         Reasignar
@@ -1109,7 +1111,7 @@ export function ClientsView({ initialClients, fetchError }) {
                       </ul>
                     ) : (
                       !adderOpen && (
-                        <p className="text-sm text-marea">
+                        <p className="text-sm text-tinta lg:text-marea">
                           Aún no hay servicios vinculados. Usa el botón “Agregar”.
                         </p>
                       )
@@ -1272,7 +1274,7 @@ export function ClientsView({ initialClients, fetchError }) {
             <h2 id="delete-dialog-title" className="text-xl font-bold text-tinta">
               Eliminar cliente
             </h2>
-            <p id="delete-dialog-desc" className="mt-2 text-sm text-marea">
+            <p id="delete-dialog-desc" className="mt-2 text-sm text-tinta lg:text-marea">
               ¿Estás seguro de que deseas eliminar a{" "}
               <strong>
                 {deleteTarget.name} {deleteTarget.last_name}
@@ -1334,18 +1336,18 @@ export function ClientsView({ initialClients, fetchError }) {
               </h2>
               <p
                 id="reassign-dialog-desc"
-                className="mt-2 text-sm text-marea"
+                className="mt-2 text-sm text-tinta lg:text-marea"
               >
                 Busca el cliente al que pertenecerá ahora este número de servicio.
               </p>
               <div className="mt-4 rounded-xl border border-marea/30 bg-crema/60 px-4 py-3">
-                <p className="text-xs font-medium uppercase tracking-wide text-marea">
+                <p className="text-xs font-medium uppercase tracking-wide text-tinta lg:text-marea">
                   Servicio a reasignar
                 </p>
                 <p className="mt-1 font-semibold text-tinta">
                   {serviceNameById[reassignTarget.serviceId] ?? "Servicio"}
                 </p>
-                <p className="text-sm text-marea">
+                <p className="text-sm text-tinta lg:text-marea">
                   {reassignTarget.accountNumber}
                 </p>
               </div>
@@ -1379,19 +1381,19 @@ export function ClientsView({ initialClients, fetchError }) {
                 aria-live="polite"
               >
                 {isReassigning ? (
-                  <p className="px-4 py-6 text-center text-sm text-marea">
+                  <p className="px-4 py-6 text-center text-sm text-tinta lg:text-marea">
                     Reasignando servicio…
                   </p>
                 ) : trimmedReassignSearchQuery.length < MIN_CLIENT_SEARCH_LENGTH ? (
-                  <p className="px-4 py-6 text-center text-sm text-marea">
+                  <p className="px-4 py-6 text-center text-sm text-tinta lg:text-marea">
                     Escribe al menos {MIN_CLIENT_SEARCH_LENGTH} caracteres para buscar
                   </p>
                 ) : isReassignSearchLoading ? (
-                  <p className="px-4 py-6 text-center text-sm text-marea">
+                  <p className="px-4 py-6 text-center text-sm text-tinta lg:text-marea">
                     Buscando clientes…
                   </p>
                 ) : filteredReassignResults.length === 0 ? (
-                  <p className="px-4 py-6 text-center text-sm text-marea">
+                  <p className="px-4 py-6 text-center text-sm text-tinta lg:text-marea">
                     No se encontraron otros clientes
                   </p>
                 ) : (
@@ -1415,7 +1417,7 @@ export function ClientsView({ initialClients, fetchError }) {
                             aria-pressed={reassignSelectedClientId === client.id}
                           >
                             <span
-                              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-bruma bg-bruma text-sm font-semibold text-marea"
+                              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-bruma bg-bruma text-sm font-semibold text-tinta lg:text-marea"
                               aria-hidden
                             >
                               {(client.name ?? "?").charAt(0).toUpperCase()}
@@ -1425,7 +1427,7 @@ export function ClientsView({ initialClients, fetchError }) {
                                 {fullName}
                               </span>
                               {phone ? (
-                                <span className="block truncate text-xs text-marea">
+                                <span className="block truncate text-xs text-tinta lg:text-marea">
                                   {phone}
                                 </span>
                               ) : null}
@@ -1499,7 +1501,7 @@ export function ClientsView({ initialClients, fetchError }) {
                 </h2>
                 <p
                   id="duplicate-dialog-desc"
-                  className="mt-2 text-sm text-marea"
+                  className="mt-2 text-sm text-tinta lg:text-marea"
                 >
                   Ya existe un contacto registrado con el número{" "}
                   <strong className="text-tinta">
@@ -1511,17 +1513,17 @@ export function ClientsView({ initialClients, fetchError }) {
             </div>
 
             <div className="mt-4 rounded-xl border border-marea/30 bg-crema/60 p-4">
-              <p className="text-xs font-medium uppercase tracking-wide text-marea">
+              <p className="text-xs font-medium uppercase tracking-wide text-tinta lg:text-marea">
                 Contacto existente
               </p>
               <p className="mt-1.5 font-semibold text-tinta">
                 {duplicateClient.name} {duplicateClient.last_name}
               </p>
-              <p className="text-sm text-marea">
+              <p className="text-sm text-tinta lg:text-marea">
                 {formatClientPhoneDisplay(duplicateClient.phone_number) || "—"}
               </p>
               {duplicateClient.reference && (
-                <p className="mt-0.5 text-xs text-marea">
+                <p className="mt-0.5 text-xs text-tinta lg:text-marea">
                   Ref: {duplicateClient.reference}
                 </p>
               )}

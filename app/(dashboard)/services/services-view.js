@@ -216,7 +216,7 @@ export function ServicesView({ initialServices, initialCategories = [], fetchErr
   return (
     <div className={tableViewRootClass}>
       <header className="shrink-0 space-y-1.5">
-        <div className="flex items-center justify-between gap-4">
+        <div className="flex flex-col items-stretch gap-3 lg:flex-row lg:items-center lg:justify-between">
           <div className="flex min-w-0 items-center gap-3">
             <span
               className="h-10 w-1 shrink-0 rounded-full bg-ambar"
@@ -237,7 +237,7 @@ export function ServicesView({ initialServices, initialCategories = [], fetchErr
             </button>
           )}
         </div>
-        <p className="pl-4 text-sm text-marea tablet:text-base">
+        <p className="pl-4 text-sm text-tinta lg:text-marea tablet:text-base">
           Tipos de recibos (ej. Agua, Electricidad, Internet). Agregar, editar o
           eliminar servicios.
           {services.length > 0 ? (
@@ -314,7 +314,7 @@ export function ServicesView({ initialServices, initialCategories = [], fetchErr
                 />
               </svg>
             </div>
-            <p className="text-sm text-marea">
+            <p className="text-sm text-tinta lg:text-marea">
               Aún no hay servicios. Agrega tu primer servicio (ej. Agua, Electricidad,
               Internet) para comenzar.
             </p>
@@ -331,7 +331,7 @@ export function ServicesView({ initialServices, initialCategories = [], fetchErr
           </div>
         ) : filteredServices.length === 0 ? (
           <div className="flex flex-col items-center justify-center gap-5 px-4 py-20 text-center">
-            <p className="text-sm text-marea">
+            <p className="text-sm text-tinta lg:text-marea">
               No se encontraron servicios con ese criterio de búsqueda.
             </p>
             <button
@@ -368,13 +368,13 @@ export function ServicesView({ initialServices, initialCategories = [], fetchErr
                     </div>
                   )}
                   <div className="flex min-w-0 flex-col gap-0.5">
-                    <span className="text-xs font-medium text-marea" aria-hidden>
+                    <span className="text-xs font-medium text-tinta lg:text-marea" aria-hidden>
                       {index + 1}.
                     </span>
                     <span className="font-semibold text-tinta">
                       {service.name}
                     </span>
-                    <span className="text-xs text-marea">
+                    <span className="text-xs text-tinta lg:text-marea">
                       {getCategoryName(service) ?? "Sin categoría"}
                     </span>
                     {service.link && (
@@ -382,12 +382,12 @@ export function ServicesView({ initialServices, initialCategories = [], fetchErr
                         href={service.link}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="truncate text-xs font-medium text-marea underline-offset-2 hover:underline"
+                        className="truncate text-xs font-medium text-tinta lg:text-marea underline-offset-2 hover:underline"
                       >
                         {service.link}
                       </a>
                     )}
-                    <span className="text-xs text-marea">
+                    <span className="text-xs text-tinta lg:text-marea">
                       {formatDateEsSv(service.created_at)}
                     </span>
                   </div>
@@ -399,7 +399,7 @@ export function ServicesView({ initialServices, initialCategories = [], fetchErr
                   deleteLabel={`Eliminar ${service.name}`}
                   onEdit={() => openEdit(service)}
                   onDelete={() => handleDeleteClick(service)}
-                  className="flex items-center gap-1 pt-2"
+                  className="flex items-center gap-2 pt-2 lg:gap-1"
                 />
               </li>
             ))}
@@ -409,10 +409,10 @@ export function ServicesView({ initialServices, initialCategories = [], fetchErr
             <table className="w-full text-left text-sm" role="grid">
               <thead className={tableHeadClass}>
                 <tr className="border-b border-bruma">
-                  <th className="w-12 px-2 py-3.5 font-semibold text-tinta tablet:px-4" scope="col">
+                  <th className="hidden w-12 px-2 py-3.5 font-semibold text-tinta lg:table-cell tablet:px-4" scope="col">
                     #
                   </th>
-                  <th className="px-4 py-3.5 font-semibold text-tinta tablet:px-6">
+                  <th className="hidden px-4 py-3.5 font-semibold text-tinta lg:table-cell tablet:px-6">
                     Imagen
                   </th>
                   <th className="px-4 py-3.5 font-semibold text-tinta tablet:px-6">
@@ -421,10 +421,10 @@ export function ServicesView({ initialServices, initialCategories = [], fetchErr
                   <th className="px-4 py-3.5 font-semibold text-tinta tablet:px-6">
                     Categoría
                   </th>
-                  <th className="px-4 py-3.5 font-semibold text-tinta tablet:px-6">
+                  <th className="hidden px-4 py-3.5 font-semibold text-tinta lg:table-cell tablet:px-6">
                     Link
                   </th>
-                  <th className="px-4 py-3.5 font-semibold text-tinta tablet:px-6">
+                  <th className="hidden px-4 py-3.5 font-semibold text-tinta lg:table-cell tablet:px-6">
                     Creado
                   </th>
                   {(canEdit || canDelete) && (
@@ -440,10 +440,10 @@ export function ServicesView({ initialServices, initialCategories = [], fetchErr
                     key={service.id}
                     className="border-b border-bruma last:border-0 transition-colors hover:bg-bruma/40"
                   >
-                    <td className="w-12 px-2 py-3.5 text-marea tablet:px-4" aria-label={`Fila ${index + 1}`}>
+                    <td className="hidden w-12 px-2 py-3.5 text-marea lg:table-cell tablet:px-4" aria-label={`Fila ${index + 1}`}>
                       {index + 1}
                     </td>
-                    <td className="px-4 py-3.5 tablet:px-6">
+                    <td className="hidden px-4 py-3.5 lg:table-cell tablet:px-6">
                       {getServiceImageUrl(service) ? (
                         <img
                           src={getServiceImageUrl(service)}
@@ -469,7 +469,7 @@ export function ServicesView({ initialServices, initialCategories = [], fetchErr
                         <span className="text-marea">—</span>
                       )}
                     </td>
-                    <td className="max-w-[16rem] px-4 py-3.5 tablet:px-6">
+                    <td className="hidden max-w-[16rem] px-4 py-3.5 lg:table-cell tablet:px-6">
                       {service.link ? (
                         <a
                           href={service.link}
@@ -484,7 +484,7 @@ export function ServicesView({ initialServices, initialCategories = [], fetchErr
                         <span className="text-marea">—</span>
                       )}
                     </td>
-                    <td className="px-4 py-3.5 text-marea tablet:px-6">
+                    <td className="hidden px-4 py-3.5 text-marea lg:table-cell tablet:px-6">
                       {formatDateEsSv(service.created_at)}
                     </td>
                     {(canEdit || canDelete) && (
@@ -570,7 +570,7 @@ export function ServicesView({ initialServices, initialCategories = [], fetchErr
                   ))}
                 </select>
                 {categories.length === 0 && (
-                  <p className="mt-1 text-xs text-marea">
+                  <p className="mt-1 text-xs text-tinta lg:text-marea">
                     Crea categorías en el menú Categorías para asignarlas aquí.
                   </p>
                 )}
@@ -592,7 +592,7 @@ export function ServicesView({ initialServices, initialCategories = [], fetchErr
                   disabled={isSubmitting}
                   className={inputClass}
                 />
-                <p className="mt-1 text-xs text-marea">
+                <p className="mt-1 text-xs text-tinta lg:text-marea">
                   Enlace opcional relacionado al servicio.
                 </p>
               </div>
@@ -622,7 +622,7 @@ export function ServicesView({ initialServices, initialCategories = [], fetchErr
                       type="button"
                       onClick={handleImageRemove}
                       disabled={isRemovingImage || isSubmitting}
-                      className="text-sm font-medium text-red-600 underline-offset-2 hover:underline disabled:opacity-50"
+                      className="inline-flex min-h-11 items-center text-sm font-medium text-red-600 underline-offset-2 hover:underline disabled:opacity-50 lg:min-h-0"
                       aria-label="Quitar imagen"
                     >
                       {isRemovingImage ? "Quitando…" : "Quitar imagen"}
@@ -636,10 +636,10 @@ export function ServicesView({ initialServices, initialCategories = [], fetchErr
                   accept="image/jpeg,image/png,image/gif,image/webp"
                   onChange={handleImageFileChange}
                   disabled={isSubmitting || isRemovingImage}
-                  className="mt-3 w-full rounded-xl border border-marea/20 bg-crema px-3 py-2 text-sm text-tinta file:mr-3 file:rounded-lg file:border-0 file:bg-bruma file:px-4 file:py-2 file:text-sm file:font-medium file:text-tinta disabled:opacity-50"
+                  className="mt-3 w-full rounded-xl border border-marea/20 bg-crema px-3 py-2 text-base text-tinta file:mr-3 file:rounded-lg file:border-0 file:bg-bruma file:px-4 file:py-2 file:text-base file:font-medium file:text-tinta focus:border-marea focus:outline-none focus:ring-2 focus:ring-marea/20 disabled:opacity-50 lg:text-sm lg:file:text-sm"
                   aria-describedby="service-image-hint"
                 />
-                <p id="service-image-hint" className="mt-1 text-xs text-marea">
+                <p id="service-image-hint" className="mt-1 text-xs text-tinta lg:text-marea">
                   JPG, PNG, GIF o WebP. Máximo 5 MB. Se guarda al pulsar{" "}
                   {isEditing ? "Guardar" : "Crear"}.
                 </p>
@@ -707,7 +707,7 @@ export function ServicesView({ initialServices, initialCategories = [], fetchErr
             </h2>
             <p
               id="delete-dialog-desc"
-              className="mt-2 text-sm text-marea"
+              className="mt-2 text-sm text-tinta lg:text-marea"
             >
               ¿Estás seguro de que deseas eliminar{" "}
               <strong>{deleteTarget.name}</strong>? Esta acción no se puede deshacer.

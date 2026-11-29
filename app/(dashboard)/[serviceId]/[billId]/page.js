@@ -44,7 +44,7 @@ function PaymentNotFoundMessage({ title, description, href, linkLabel }) {
       <h1 className="mb-2 text-xl font-semibold text-tinta ">
         {title}
       </h1>
-      <p className="mb-6 text-sm text-marea ">
+      <p className="mb-6 text-sm text-tinta lg:text-marea ">
         {description}
       </p>
       <Link

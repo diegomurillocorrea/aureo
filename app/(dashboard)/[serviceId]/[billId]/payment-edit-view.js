@@ -649,7 +649,7 @@ export function PaymentEditView({
                         type="button"
                         onClick={() => proofInputRef.current?.click()}
                         disabled={!canInteract}
-                        className={`${inputClassName} flex flex-1 items-center justify-center gap-2 text-sm font-medium text-marea hover:border-marea hover:text-tinta `}
+                        className={`${inputClassName} flex flex-1 items-center justify-center gap-2 text-sm font-medium text-tinta lg:text-marea hover:border-marea hover:text-tinta `}
                         aria-label="Adjuntar comprobante"
                       >
                         <Upload className="h-4 w-4 shrink-0" aria-hidden />
@@ -682,7 +682,7 @@ export function PaymentEditView({
                 </div>
               ) : (
                 <div
-                  className={`${inputClassName} flex items-center justify-center text-sm text-marea `}
+                  className={`${inputClassName} flex items-center justify-center text-sm text-tinta lg:text-marea `}
                   role="status"
                   aria-label="Sin permiso para gestionar comprobante"
                 >
@@ -777,7 +777,7 @@ export function PaymentEditView({
             </button>
             {proofPreviewLoading ? (
               <p
-                className="py-8 text-sm text-marea"
+                className="py-8 text-sm text-tinta lg:text-marea"
                 aria-live="polite"
               >
                 Cargando imagen…
@@ -856,7 +856,7 @@ export function PaymentEditView({
                   {changeClientHref ? (
                     <Link
                       href={changeClientHref}
-                      className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-marea transition-colors hover:bg-bruma focus:outline-none focus-visible:ring-2 focus-visible:ring-marea/50"
+                      className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-marea transition-colors hover:bg-bruma focus:outline-none focus-visible:ring-2 focus-visible:ring-marea/50 lg:h-9 lg:w-9"
                       aria-label="Cambiar cliente de este pago"
                       title="Cambiar cliente"
                     >
@@ -872,7 +872,7 @@ export function PaymentEditView({
                   onClose();
                 }}
                 disabled={!canDismissModal}
-                className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-marea transition-colors hover:bg-bruma hover:text-tinta focus:outline-none focus-visible:ring-2 focus-visible:ring-marea/50 disabled:cursor-not-allowed disabled:opacity-50"
+                className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-marea transition-colors hover:bg-bruma hover:text-tinta focus:outline-none focus-visible:ring-2 focus-visible:ring-marea/50 disabled:cursor-not-allowed disabled:opacity-50 lg:h-9 lg:w-9"
                 aria-label="Cerrar"
               >
                 <X className="h-4 w-4" aria-hidden />

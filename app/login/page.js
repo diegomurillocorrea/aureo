@@ -72,10 +72,10 @@ function LoginForm() {
               className="h-14 w-auto max-w-[12rem] object-contain"
             />
           </div>
-          <p className="text-sm text-marea">
+          <p className="text-sm text-tinta lg:text-marea">
             Cobros al día, sin vueltas.
           </p>
-          <p className="mt-1 text-sm text-marea">
+          <p className="mt-1 text-sm text-tinta lg:text-marea">
             Inicia sesión en tu cuenta
           </p>
         </div>
@@ -135,7 +135,7 @@ function LoginForm() {
               />
               <label
                 htmlFor="show-password"
-                className="ml-2 text-sm text-marea"
+                className="ml-2 text-sm text-tinta lg:text-marea"
               >
                 Mostrar contraseña
               </label>
@@ -194,7 +194,7 @@ function LoginFallback() {
                 className="h-14 w-auto max-w-[12rem] object-contain"
               />
             </div>
-            <p className="text-sm text-marea">Cargando…</p>
+            <p className="text-sm text-tinta lg:text-marea">Cargando…</p>
           </div>
         </main>
       </div>

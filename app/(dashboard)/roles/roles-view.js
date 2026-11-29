@@ -61,7 +61,7 @@ function PermissionMatrix({ selected, onChange, disabled }) {
 
   return (
     <div className="overflow-x-auto rounded-xl border border-bruma">
-      <table className="w-full min-w-[32rem] text-left text-sm">
+      <table className="w-full text-left text-sm lg:min-w-[32rem]">
         <thead>
           <tr className="border-b border-bruma bg-crema">
             <th className="px-3 py-2.5 font-semibold text-tinta">
@@ -80,7 +80,7 @@ function PermissionMatrix({ selected, onChange, disabled }) {
                 key={resource.id}
                 className="border-b border-bruma last:border-0"
               >
-                <td className="whitespace-nowrap px-3 py-3 font-medium text-tinta">
+                <td className="px-3 py-3 font-medium text-tinta lg:whitespace-nowrap">
                   {resource.label}
                 </td>
                 <td className="px-3 py-3">
@@ -91,7 +91,7 @@ function PermissionMatrix({ selected, onChange, disabled }) {
                       return (
                         <label
                           key={key}
-                          className={`inline-flex cursor-pointer items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-medium transition-colors ${
+                          className={`inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-medium transition-colors lg:min-h-0 ${
  checked
  ? "border-marea bg-bruma text-tinta "
  : "border-marea/20 bg-crema text-marea "
@@ -102,7 +102,7 @@ function PermissionMatrix({ selected, onChange, disabled }) {
                             checked={checked}
                             disabled={disabled}
                             onChange={() => toggle(resource.id, action.id)}
-                            className="h-3.5 w-3.5 rounded border-bruma text-marea focus:ring-marea"
+                            className="h-5 w-5 rounded border-bruma text-marea focus:ring-marea lg:h-3.5 lg:w-3.5"
                             aria-label={`${resource.label} — ${action.label}`}
                           />
                           {action.label}
@@ -238,7 +238,7 @@ export function RolesView({ initialRoles, fetchError }) {
   return (
     <div className={tableViewRootClass}>
       <header className="shrink-0 space-y-1.5">
-        <div className="flex items-center justify-between gap-4">
+        <div className="flex flex-col items-stretch gap-3 lg:flex-row lg:items-center lg:justify-between">
           <div className="flex min-w-0 items-center gap-3">
             <span
               className="h-10 w-1 shrink-0 rounded-full bg-ambar"
@@ -259,7 +259,7 @@ export function RolesView({ initialRoles, fetchError }) {
             </button>
           )}
         </div>
-        <p className="pl-4 text-sm text-marea tablet:text-base">
+        <p className="pl-4 text-sm text-tinta lg:text-marea tablet:text-base">
           Crear roles y configurar permisos por sección y acción.
           {roles.length > 0 ? (
             <>
@@ -334,7 +334,7 @@ export function RolesView({ initialRoles, fetchError }) {
                 />
               </svg>
             </div>
-            <p className="text-sm text-marea">
+            <p className="text-sm text-tinta lg:text-marea">
               {fetchError
                 ? "No se pudieron cargar los roles."
                 : "Aún no hay roles configurados."}
@@ -352,7 +352,7 @@ export function RolesView({ initialRoles, fetchError }) {
           </div>
         ) : filteredRoles.length === 0 ? (
           <div className="flex flex-col items-center justify-center gap-5 px-4 py-20 text-center">
-            <p className="text-sm text-marea">
+            <p className="text-sm text-tinta lg:text-marea">
               No se encontraron roles con ese criterio.
             </p>
             <button
@@ -369,7 +369,7 @@ export function RolesView({ initialRoles, fetchError }) {
             {filteredRoles.map((role, index) => (
               <li key={role.id} className="flex flex-col gap-2 px-4 py-4 transition-colors hover:bg-bruma/40 tablet:px-6">
                 <div className="flex flex-col gap-0.5">
-                  <span className="text-xs font-medium text-marea" aria-hidden>
+                  <span className="text-xs font-medium text-tinta lg:text-marea" aria-hidden>
                     {index + 1}.
                   </span>
                   <span className="font-semibold text-tinta">
@@ -381,11 +381,11 @@ export function RolesView({ initialRoles, fetchError }) {
                     )}
                   </span>
                   {role.description && (
-                    <span className="text-sm text-marea">
+                    <span className="text-sm text-tinta lg:text-marea">
                       {role.description}
                     </span>
                   )}
-                  <span className="text-xs text-marea">
+                  <span className="text-xs text-tinta lg:text-marea">
                     {(role.permissions ?? []).length} permiso(s) · {formatDateEsSv(role.created_at)}
                   </span>
                 </div>
@@ -396,7 +396,7 @@ export function RolesView({ initialRoles, fetchError }) {
                   deleteLabel={`Eliminar ${role.name}`}
                   onEdit={() => openEdit(role)}
                   onDelete={() => handleDeleteClick(role)}
-                  className="flex items-center gap-1 pt-2"
+                  className="flex items-center gap-2 pt-2 lg:gap-1"
                 />
               </li>
             ))}
@@ -406,19 +406,19 @@ export function RolesView({ initialRoles, fetchError }) {
             <table className="w-full text-left text-sm" role="grid">
               <thead className={tableHeadClass}>
                 <tr className="border-b border-bruma">
-                  <th className="w-12 px-2 py-3.5 font-semibold text-tinta tablet:px-4" scope="col">
+                  <th className="hidden w-12 px-2 py-3.5 font-semibold text-tinta lg:table-cell tablet:px-4" scope="col">
                     #
                   </th>
                   <th className="px-4 py-3.5 font-semibold text-tinta tablet:px-6">
                     Nombre
                   </th>
-                  <th className="px-4 py-3.5 font-semibold text-tinta tablet:px-6">
+                  <th className="hidden px-4 py-3.5 font-semibold text-tinta lg:table-cell tablet:px-6">
                     Descripción
                   </th>
                   <th className="px-4 py-3.5 font-semibold text-tinta tablet:px-6">
                     Permisos
                   </th>
-                  <th className="px-4 py-3.5 font-semibold text-tinta tablet:px-6">
+                  <th className="hidden px-4 py-3.5 font-semibold text-tinta lg:table-cell tablet:px-6">
                     Creado
                   </th>
                   <th className="px-4 py-3.5 font-semibold text-tinta tablet:px-6">
@@ -432,7 +432,7 @@ export function RolesView({ initialRoles, fetchError }) {
                     key={role.id}
                     className="border-b border-bruma last:border-0 transition-colors hover:bg-bruma/40"
                   >
-                    <td className="w-12 px-2 py-3.5 text-marea tablet:px-4">
+                    <td className="hidden w-12 px-2 py-3.5 text-marea lg:table-cell tablet:px-4">
                       {index + 1}
                     </td>
                     <td className="px-4 py-3.5 font-medium text-tinta tablet:px-6">
@@ -443,13 +443,13 @@ export function RolesView({ initialRoles, fetchError }) {
                         </span>
                       )}
                     </td>
-                    <td className="max-w-xs truncate px-4 py-3.5 text-marea tablet:px-6">
+                    <td className="hidden max-w-xs truncate px-4 py-3.5 text-marea lg:table-cell tablet:px-6">
                       {role.description || "—"}
                     </td>
                     <td className="px-4 py-3.5 text-marea tablet:px-6">
                       {(role.permissions ?? []).length}
                     </td>
-                    <td className="px-4 py-3.5 text-marea tablet:px-6">
+                    <td className="hidden px-4 py-3.5 text-marea lg:table-cell tablet:px-6">
                       {formatDateEsSv(role.created_at)}
                     </td>
                     <td className="px-4 py-3.5 tablet:px-6">
@@ -568,7 +568,7 @@ export function RolesView({ initialRoles, fetchError }) {
             <h2 id="delete-dialog-title" className="text-xl font-bold text-tinta">
               Eliminar rol
             </h2>
-            <p className="mt-2 text-sm text-marea">
+            <p className="mt-2 text-sm text-tinta lg:text-marea">
               ¿Eliminar el rol <strong>{deleteTarget.name}</strong>? Esta acción no se puede deshacer.
             </p>
             {deleteError && (

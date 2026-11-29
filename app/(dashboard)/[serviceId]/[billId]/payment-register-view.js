@@ -570,7 +570,7 @@ export function PaymentRegisterView({
                       type="button"
                       onClick={() => proofInputRef.current?.click()}
                       disabled={isSubmitting || isSuccess || !canCreate}
-                      className={`${inputClassName} flex items-center justify-center gap-2 text-sm font-medium text-marea hover:border-marea hover:text-tinta `}
+                      className={`${inputClassName} flex items-center justify-center gap-2 text-sm font-medium text-tinta lg:text-marea hover:border-marea hover:text-tinta `}
                       aria-label="Subir comprobante"
                     >
                       <svg
@@ -593,7 +593,7 @@ export function PaymentRegisterView({
                 </div>
               ) : (
                 <div
-                  className={`${inputClassName} flex items-center justify-center text-sm text-marea `}
+                  className={`${inputClassName} flex items-center justify-center text-sm text-tinta lg:text-marea `}
                   role="status"
                   aria-label="Sin permiso para subir comprobante"
                 >

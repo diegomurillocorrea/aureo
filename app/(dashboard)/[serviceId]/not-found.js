@@ -6,7 +6,7 @@ export default function ServiceNotFound() {
       <h1 className="mb-2 text-xl font-semibold text-tinta">
         Servicio no encontrado
       </h1>
-      <p className="mb-6 text-sm text-marea">
+      <p className="mb-6 text-sm text-tinta lg:text-marea">
         El servicio que buscas no existe o ya no está disponible.
       </p>
       <Link

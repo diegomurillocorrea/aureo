@@ -185,7 +185,7 @@ function SignOutIcon() {
   );
 }
 
-function HomeUserMenu() {
+function HomeUserMenu({ isMobile = false }) {
   const router = useRouter();
 
   const handleSignOut = useCallback(async () => {
@@ -195,11 +195,15 @@ function HomeUserMenu() {
     router.push("/login");
   }, [router]);
 
+  const actionClassName = isMobile
+    ? shellActionClassName.replace(/\bh-10\b/, "h-11")
+    : shellActionClassName;
+
   return (
     <div className="flex flex-wrap items-center justify-end gap-2">
       <Link
         href="/payments"
-        className={shellActionClassName}
+        className={actionClassName}
         aria-label="Ir a administración"
       >
         <AdminIcon />
@@ -208,7 +212,7 @@ function HomeUserMenu() {
       <button
         type="button"
         onClick={handleSignOut}
-        className={shellActionClassName}
+        className={actionClassName}
         aria-label="Cerrar sesión"
       >
         <SignOutIcon />
@@ -241,14 +245,22 @@ export default function DashboardLayout({ children }) {
               <HomeShellBackLink />
             </Suspense>
           </div>
-          <div className="absolute right-6 top-6 z-20">
-            <HomeUserMenu />
+          <div
+            className={
+              isMobile
+                ? "fixed inset-x-0 bottom-0 z-30 border-t border-crema/15 bg-tinta px-4 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))]"
+                : "absolute right-6 top-6 z-20"
+            }
+          >
+            <HomeUserMenu isMobile={isMobile} />
           </div>
-          <main className="relative flex min-h-0 flex-1 flex-col overflow-y-auto">
-            <div className="flex w-full flex-1 flex-col px-4 py-4 tablet:px-6 desktop:px-8">
+          <main
+            className={`relative flex min-h-0 flex-1 flex-col overflow-y-auto ${isMobile ? "pb-24" : ""}`}
+          >
+            <div className="relative z-10 flex w-full flex-1 flex-col px-4 py-4 tablet:px-6 desktop:px-8">
               {children}
             </div>
-            <div className="shrink-0">
+            <div className="relative z-10 shrink-0">
               <Footer />
             </div>
           </main>
@@ -269,7 +281,7 @@ export default function DashboardLayout({ children }) {
             <button
               type="button"
               onClick={() => setMobileMenuOpen(true)}
-              className={`flex h-10 w-10 items-center justify-center rounded-xl text-crema/80 transition-colors hover:bg-bruma/20 hover:text-crema ${chromeFocusRingClass}`}
+              className={`flex h-11 w-11 items-center justify-center rounded-xl text-crema/80 transition-colors hover:bg-bruma/20 hover:text-crema ${chromeFocusRingClass}`}
               aria-label="Abrir menú"
               aria-expanded={mobileMenuOpen}
             >
@@ -332,7 +344,7 @@ export default function DashboardLayout({ children }) {
             <button
               type="button"
               onClick={closeMobileMenu}
-              className={`flex h-10 w-10 items-center justify-center rounded-xl text-crema/80 transition-colors hover:bg-bruma/20 hover:text-crema ${chromeFocusRingClass}`}
+              className={`flex h-11 w-11 items-center justify-center rounded-xl text-crema/80 transition-colors hover:bg-bruma/20 hover:text-crema ${chromeFocusRingClass}`}
               aria-label="Cerrar menú"
             >
               <svg
@@ -360,14 +372,14 @@ export default function DashboardLayout({ children }) {
       </aside>
 
       <main
-        className={`flex min-h-0 flex-1 flex-col tablet:min-w-0 ${lockMainScroll ? "overflow-hidden" : "overflow-y-auto"}`}
+        className={`relative flex min-h-0 flex-1 flex-col tablet:min-w-0 ${lockMainScroll ? "overflow-hidden" : "overflow-y-auto"}`}
       >
         <div
-          className={`w-full flex-1 p-4 tablet:p-6 desktop:p-8 ${lockMainScroll ? "flex min-h-0 flex-col overflow-hidden" : ""} ${isMobile ? "pt-20" : ""} ${isTablet ? "pt-10" : ""}`}
+          className={`relative z-10 w-full flex-1 p-4 tablet:p-6 desktop:p-8 ${lockMainScroll ? "flex min-h-0 flex-col overflow-hidden" : ""} ${isMobile ? "pt-16" : ""} ${isTablet ? "pt-10" : ""}`}
         >
           {children}
         </div>
-        <div className="shrink-0">
+        <div className="relative z-10 shrink-0">
           <Footer />
         </div>
       </main>

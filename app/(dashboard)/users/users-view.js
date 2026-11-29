@@ -145,7 +145,7 @@ export function UsersView({ initialUsers, fetchError }) {
   return (
     <div className={tableViewRootClass}>
       <header className="shrink-0 space-y-1.5">
-        <div className="flex items-center justify-between gap-4">
+        <div className="flex flex-col items-stretch gap-3 lg:flex-row lg:items-center lg:justify-between">
           <div className="flex min-w-0 items-center gap-3">
             <span
               className="h-10 w-1 shrink-0 rounded-full bg-ambar"
@@ -166,7 +166,7 @@ export function UsersView({ initialUsers, fetchError }) {
             </button>
           )}
         </div>
-        <p className="pl-4 text-sm text-marea tablet:text-base">
+        <p className="pl-4 text-sm text-tinta lg:text-marea tablet:text-base">
           Gestionar los usuarios del sistema (acceso e inicio de sesión).
           {users.length > 0 ? (
             <>
@@ -242,7 +242,7 @@ export function UsersView({ initialUsers, fetchError }) {
                 />
               </svg>
             </div>
-            <p className="text-sm text-marea">
+            <p className="text-sm text-tinta lg:text-marea">
               {fetchError
                 ? "No se pudieron cargar los usuarios."
                 : "Aún no hay usuarios. Agrega tu primer usuario para comenzar."}
@@ -260,7 +260,7 @@ export function UsersView({ initialUsers, fetchError }) {
           </div>
         ) : filteredUsers.length === 0 ? (
           <div className="flex flex-col items-center justify-center gap-5 px-4 py-20 text-center">
-            <p className="text-sm text-marea">
+            <p className="text-sm text-tinta lg:text-marea">
               No se encontraron usuarios con ese criterio de búsqueda.
             </p>
             <button
@@ -280,19 +280,19 @@ export function UsersView({ initialUsers, fetchError }) {
                 className="flex flex-col gap-2 px-4 py-4 first:pt-4 last:pb-4 transition-colors hover:bg-bruma/40 tablet:px-6"
               >
                 <div className="flex flex-col gap-0.5">
-                  <span className="text-xs font-medium text-marea" aria-hidden>
+                  <span className="text-xs font-medium text-tinta lg:text-marea" aria-hidden>
                     {index + 1}.
                   </span>
                   <span className="font-semibold text-tinta">
                     {user.full_name || "—"}
                   </span>
-                  <span className="text-sm text-marea">
+                  <span className="text-sm text-tinta lg:text-marea">
                     {user.email}
                   </span>
-                  <span className="text-xs text-marea">
+                  <span className="text-xs text-tinta lg:text-marea">
                     Rol: {user.role_name || "Sin rol"}
                   </span>
-                  <span className="text-xs text-marea">
+                  <span className="text-xs text-tinta lg:text-marea">
                     {formatDateEsSv(user.created_at)}
                   </span>
                 </div>
@@ -303,7 +303,7 @@ export function UsersView({ initialUsers, fetchError }) {
                   deleteLabel={`Eliminar ${user.email}`}
                   onEdit={() => openEdit(user)}
                   onDelete={() => handleDeleteClick(user)}
-                  className="flex items-center gap-1 pt-2"
+                  className="flex items-center gap-2 pt-2 lg:gap-1"
                 />
               </li>
             ))}
@@ -313,19 +313,19 @@ export function UsersView({ initialUsers, fetchError }) {
             <table className="w-full text-left text-sm" role="grid">
               <thead className={tableHeadClass}>
                 <tr className="border-b border-bruma">
-                  <th className="w-12 px-2 py-3.5 font-semibold text-tinta tablet:px-4" scope="col">
+                  <th className="hidden w-12 px-2 py-3.5 font-semibold text-tinta lg:table-cell tablet:px-4" scope="col">
                     #
                   </th>
                   <th className="px-4 py-3.5 font-semibold text-tinta tablet:px-6">
                     Nombre
                   </th>
-                  <th className="px-4 py-3.5 font-semibold text-tinta tablet:px-6">
+                  <th className="hidden px-4 py-3.5 font-semibold text-tinta lg:table-cell tablet:px-6">
                     Correo
                   </th>
                   <th className="px-4 py-3.5 font-semibold text-tinta tablet:px-6">
                     Rol
                   </th>
-                  <th className="px-4 py-3.5 font-semibold text-tinta tablet:px-6">
+                  <th className="hidden px-4 py-3.5 font-semibold text-tinta lg:table-cell tablet:px-6">
                     Creado
                   </th>
                   {(canEdit || canDelete) && (
@@ -341,19 +341,19 @@ export function UsersView({ initialUsers, fetchError }) {
                     key={user.id}
                     className="border-b border-bruma last:border-0 transition-colors hover:bg-bruma/40"
                   >
-                    <td className="w-12 px-2 py-3.5 text-marea tablet:px-4" aria-label={`Fila ${index + 1}`}>
+                    <td className="hidden w-12 px-2 py-3.5 text-marea lg:table-cell tablet:px-4" aria-label={`Fila ${index + 1}`}>
                       {index + 1}
                     </td>
                     <td className="px-4 py-3.5 font-medium text-tinta tablet:px-6">
                       {user.full_name || "—"}
                     </td>
-                    <td className="px-4 py-3.5 text-marea tablet:px-6">
+                    <td className="hidden px-4 py-3.5 text-marea lg:table-cell tablet:px-6">
                       {user.email}
                     </td>
                     <td className="px-4 py-3.5 text-marea tablet:px-6">
                       {user.role_name || "Sin rol"}
                     </td>
-                    <td className="px-4 py-3.5 text-marea tablet:px-6">
+                    <td className="hidden px-4 py-3.5 text-marea lg:table-cell tablet:px-6">
                       {formatDateEsSv(user.created_at)}
                     </td>
                     {(canEdit || canDelete) && (
@@ -385,7 +385,7 @@ export function UsersView({ initialUsers, fetchError }) {
           aria-labelledby="user-form-title"
         >
           <div
-            className="w-full max-w-md rounded-2xl border border-marea/20 bg-crema p-6 shadow-xl tablet:p-8"
+            className="max-h-[90dvh] w-full max-w-md overflow-y-auto rounded-2xl border border-marea/20 bg-crema p-6 shadow-xl tablet:p-8"
             onKeyDown={(e) => e.key === "Escape" && closeForm()}
           >
             <h2 id="user-form-title" className="text-xl font-bold text-tinta">
@@ -452,7 +452,7 @@ export function UsersView({ initialUsers, fetchError }) {
                   autoComplete="new-password"
                   className={inputClass}
                 />
-                <p className="mt-1 text-xs text-marea">
+                <p className="mt-1 text-xs text-tinta lg:text-marea">
                   {isEditing
                     ? "Escribe una nueva contraseña solo si deseas cambiarla."
                     : "Mínimo 6 caracteres."}
@@ -531,7 +531,7 @@ export function UsersView({ initialUsers, fetchError }) {
             <h2 id="delete-dialog-title" className="text-xl font-bold text-tinta">
               Eliminar usuario
             </h2>
-            <p id="delete-dialog-desc" className="mt-2 text-sm text-marea">
+            <p id="delete-dialog-desc" className="mt-2 text-sm text-tinta lg:text-marea">
               ¿Estás seguro de que deseas eliminar a{" "}
               <strong>{deleteTarget.full_name || deleteTarget.email}</strong>
               ? Esta acción no se puede deshacer.

@@ -1,0 +1,27 @@
+export default function manifest() {
+  return {
+    name: "Aureo",
+    short_name: "Aureo",
+    description: "Cobros al día, sin vueltas.",
+    start_url: "/",
+    scope: "/",
+    display: "standalone",
+    lang: "es",
+    background_color: "#f6f3ec",
+    theme_color: "#163a4a",
+    icons: [
+      {
+        src: "/icons/icon-192.png",
+        sizes: "192x192",
+        type: "image/png",
+        purpose: "any",
+      },
+      {
+        src: "/icons/icon-512.png",
+        sizes: "512x512",
+        type: "image/png",
+        purpose: "any maskable",
+      },
+    ],
+  }
+}
