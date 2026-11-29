@@ -228,6 +228,7 @@ export default function DashboardLayout({ children }) {
 
   const closeMobileMenu = useCallback(() => setMobileMenuOpen(false), []);
   const isTableScrollPage = usesTableScrollShell(pathname);
+  const lockTableScroll = isTableScrollPage && !isMobile;
 
   if (isHome) {
     return (
@@ -361,10 +362,10 @@ export default function DashboardLayout({ children }) {
       </aside>
 
       <main
-        className={`flex min-h-0 flex-1 flex-col tablet:min-w-0 ${isTableScrollPage ? "overflow-hidden" : "overflow-y-auto"}`}
+        className={`flex min-h-0 flex-1 flex-col tablet:min-w-0 ${lockTableScroll ? "overflow-hidden" : "overflow-y-auto"}`}
       >
         <div
-          className={`w-full flex-1 p-4 tablet:p-6 desktop:p-8 ${isTableScrollPage ? "flex min-h-0 flex-col overflow-hidden" : ""} ${isMobile ? "pt-20" : ""} ${isTablet ? "pt-10" : ""}`}
+          className={`w-full flex-1 p-4 tablet:p-6 desktop:p-8 ${lockTableScroll ? "flex min-h-0 flex-col overflow-hidden" : ""} ${isMobile ? "pt-20" : ""} ${isTablet ? "pt-10" : ""}`}
         >
           {children}
         </div>
