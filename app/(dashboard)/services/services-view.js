@@ -20,6 +20,7 @@ import {
   tableViewSectionTitleClass,
 } from "@/lib/table-scroll-shell";
 import { sortServicesByCategory } from "@/lib/services/sort-by-category";
+import { isServiceBlocked } from "@/lib/services/is-service-blocked";
 import { usePermissions } from "../permissions-provider";
 import {
   createServiceAction,
@@ -41,6 +42,14 @@ function getCategoryName(service) {
   return null;
 }
 
+function ServiceBlockedBadge() {
+  return (
+    <span className="ml-2 inline-flex rounded-full bg-bruma px-2 py-0.5 text-[10px] font-medium uppercase tracking-wide text-marea">
+      Bloqueado
+    </span>
+  );
+}
+
 export function ServicesView({ initialServices, initialCategories = [], fetchError }) {
   const router = useRouter();
   const breakpoint = useBreakpoint();
@@ -55,6 +64,7 @@ export function ServicesView({ initialServices, initialCategories = [], fetchErr
   const [formName, setFormName] = useState("");
   const [formLink, setFormLink] = useState("");
   const [formCategoryId, setFormCategoryId] = useState("");
+  const [formIsBlocked, setFormIsBlocked] = useState(false);
   const [formError, setFormError] = useState(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState(null);
@@ -122,6 +132,7 @@ export function ServicesView({ initialServices, initialCategories = [], fetchErr
     setFormName("");
     setFormLink("");
     setFormCategoryId("");
+    setFormIsBlocked(false);
     setFormError(null);
     setImageError(null);
     setFormImageFile(null);
@@ -132,6 +143,7 @@ export function ServicesView({ initialServices, initialCategories = [], fetchErr
     setFormName(service.name ?? "");
     setFormLink(service.link ?? "");
     setFormCategoryId(service.category_id ?? "");
+    setFormIsBlocked(isServiceBlocked(service));
     setFormError(null);
     setImageError(null);
     setFormImageFile(null);
@@ -142,6 +154,7 @@ export function ServicesView({ initialServices, initialCategories = [], fetchErr
     setFormName("");
     setFormLink("");
     setFormCategoryId("");
+    setFormIsBlocked(false);
     setFormError(null);
     setImageError(null);
     setFormImageFile(null);
@@ -158,6 +171,7 @@ export function ServicesView({ initialServices, initialCategories = [], fetchErr
       name: formName,
       link: formLink,
       category_id: formCategoryId || null,
+      is_blocked: formIsBlocked,
     };
 
     if (isEditing) {
@@ -428,6 +442,7 @@ export function ServicesView({ initialServices, initialCategories = [], fetchErr
                     </span>
                     <span className="font-semibold text-tinta">
                       {service.name}
+                      {isServiceBlocked(service) ? <ServiceBlockedBadge /> : null}
                     </span>
                     <span className="text-xs text-tinta lg:text-marea">
                       {getCategoryName(service) ?? "Sin categoría"}
@@ -526,6 +541,7 @@ export function ServicesView({ initialServices, initialCategories = [], fetchErr
                     </td>
                     <td className="px-4 py-3.5 font-medium text-tinta tablet:px-6">
                       {service.name}
+                      {isServiceBlocked(service) ? <ServiceBlockedBadge /> : null}
                     </td>
                     <td className="px-4 py-3.5 text-marea tablet:px-6">
                       {getCategoryName(service) ?? (
@@ -657,6 +673,28 @@ export function ServicesView({ initialServices, initialCategories = [], fetchErr
                 />
                 <p className="mt-1 text-xs text-tinta lg:text-marea">
                   Enlace opcional relacionado al servicio.
+                </p>
+              </div>
+              <div>
+                <div className="flex items-center">
+                  <input
+                    id="service-blocked"
+                    type="checkbox"
+                    checked={formIsBlocked}
+                    onChange={(e) => setFormIsBlocked(e.target.checked)}
+                    disabled={isSubmitting}
+                    className="h-4 w-4 rounded border-marea/30 accent-ambar transition-colors focus:ring-2 focus:ring-marea/20 focus:ring-offset-2 disabled:opacity-50"
+                    aria-describedby="service-blocked-hint"
+                  />
+                  <label
+                    htmlFor="service-blocked"
+                    className="ml-2 text-sm font-medium text-tinta"
+                  >
+                    Bloqueado
+                  </label>
+                </div>
+                <p id="service-blocked-hint" className="mt-1 text-xs text-tinta lg:text-marea">
+                  No aparece en el Centro de pagos ni admite pagos nuevos.
                 </p>
               </div>
               <div>

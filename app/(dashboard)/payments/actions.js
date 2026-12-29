@@ -3,6 +3,7 @@
 import { createClient } from "@/lib/supabase/server";
 import { revalidatePath } from "next/cache";
 import { requirePermission } from "@/lib/auth/permissions";
+import { isServiceBlocked } from "@/lib/services/is-service-blocked";
 import {
   PAYMENT_PROOF_BUCKET,
   LEGACY_PAYMENT_STATUS_CANCELLED,
@@ -207,6 +208,38 @@ export async function createPaymentAction(payload) {
   );
   if (channelResult.error) {
     return { error: channelResult.error };
+  }
+
+  const { data: receipt, error: receiptError } = await supabase
+    .from("receipts")
+    .select("id, service_id")
+    .eq("id", receipt_id)
+    .maybeSingle();
+
+  if (receiptError) {
+    return { error: receiptError.message };
+  }
+
+  if (!receipt?.service_id) {
+    return { error: "El recibo no tiene un servicio asociado." };
+  }
+
+  const { data: service, error: serviceError } = await supabase
+    .from("services")
+    .select("id, is_blocked")
+    .eq("id", receipt.service_id)
+    .maybeSingle();
+
+  if (serviceError) {
+    return { error: serviceError.message };
+  }
+
+  if (!service) {
+    return { error: "Servicio no encontrado." };
+  }
+
+  if (isServiceBlocked(service)) {
+    return { error: "Este servicio está bloqueado." };
   }
 
   const insertPayload = {

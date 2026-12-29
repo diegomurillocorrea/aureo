@@ -28,7 +28,15 @@ function normalizeCategoryId(value) {
 }
 
 /**
- * @param {{ name: string; link?: string; category_id?: string | null }} formData
+ * @param {unknown} value
+ * @returns {boolean}
+ */
+function normalizeIsBlocked(value) {
+  return value === true;
+}
+
+/**
+ * @param {{ name: string; link?: string; category_id?: string | null; is_blocked?: boolean }} formData
  * @returns {Promise<{ error: string | null; data?: { id: string } }>}
  */
 export async function createServiceAction(formData) {
@@ -48,6 +56,7 @@ export async function createServiceAction(formData) {
       name,
       link: normalizeLink(formData.link),
       category_id: normalizeCategoryId(formData.category_id),
+      is_blocked: normalizeIsBlocked(formData.is_blocked),
     })
     .select("id")
     .single();
@@ -63,7 +72,7 @@ export async function createServiceAction(formData) {
 
 /**
  * @param {string} id
- * @param {{ name: string; link?: string; category_id?: string | null }} formData
+ * @param {{ name: string; link?: string; category_id?: string | null; is_blocked?: boolean }} formData
  * @returns {Promise<{ error: string | null }>}
  */
 export async function updateServiceAction(id, formData) {
@@ -87,6 +96,7 @@ export async function updateServiceAction(id, formData) {
       name,
       link: normalizeLink(formData.link),
       category_id: normalizeCategoryId(formData.category_id),
+      is_blocked: normalizeIsBlocked(formData.is_blocked),
     })
     .eq("id", id);
 

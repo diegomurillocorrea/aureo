@@ -4,6 +4,8 @@ import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { requirePageView } from "@/lib/auth/page-access";
 import { requirePermission } from "@/lib/auth/permissions";
+import { isServiceBlocked } from "@/lib/services/is-service-blocked";
+import { ServiceBlockedMessage } from "@/components/service-blocked-message";
 import {
   PaymentRegisterView,
   PaymentRegisterViewSkeleton,
@@ -172,13 +174,13 @@ async function PaymentRegisterPageContent({ serviceId, billId }) {
   const [serviceResult, receiptResult, methodsResult, channelsResult] = await Promise.all([
     supabase
       .from("services")
-      .select("id, name, link, image_bucket, image_path")
+      .select("id, name, link, image_bucket, image_path, is_blocked")
       .eq("id", serviceId)
       .maybeSingle(),
     supabase
       .from("receipts")
       .select(
-        "id, account_receipt_number, service_id, clients(name, last_name), services(id, name, link, image_bucket, image_path)"
+        "id, account_receipt_number, service_id, clients(name, last_name), services(id, name, link, image_bucket, image_path, is_blocked)"
       )
       .eq("service_id", serviceId)
       .eq("account_receipt_number", decodedBillId)
@@ -196,6 +198,10 @@ async function PaymentRegisterPageContent({ serviceId, billId }) {
   ]);
 
   if (serviceResult.error || !serviceResult.data) notFound();
+
+  if (isServiceBlocked(serviceResult.data)) {
+    return <ServiceBlockedMessage />;
+  }
 
   if (receiptResult.error || !receiptResult.data) {
     return (

@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { requirePermission } from "@/lib/auth/permissions";
+import { isServiceBlocked } from "@/lib/services/is-service-blocked";
 
 const SEARCH_MIN_LENGTH = 2;
 const SEARCH_RECEIPTS_LIMIT = 25;
@@ -184,6 +185,24 @@ export async function linkAccountToClientAction(payload) {
   }
 
   const supabase = await createClient();
+
+  const { data: service, error: serviceError } = await supabase
+    .from("services")
+    .select("id, is_blocked")
+    .eq("id", serviceId)
+    .maybeSingle();
+
+  if (serviceError) {
+    return { error: serviceError.message };
+  }
+
+  if (!service) {
+    return { error: "Servicio no encontrado." };
+  }
+
+  if (isServiceBlocked(service)) {
+    return { error: "Este servicio está bloqueado." };
+  }
 
   const { data: existing, error: existingError } = await supabase
     .from("receipts")

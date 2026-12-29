@@ -17,7 +17,7 @@ export default async function ServicesPage() {
     supabase
       .from("services")
       .select(
-        "id, name, created_at, link, image_bucket, image_path, category_id, categories(id, name)"
+        "id, name, created_at, link, image_bucket, image_path, category_id, is_blocked, categories(id, name)"
       ),
     supabase.from("categories").select("id, name").order("name", { ascending: true }),
   ]);

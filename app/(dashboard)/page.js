@@ -11,7 +11,8 @@ async function HomePageContent() {
   const supabase = await createClient();
   const { data: services = [], error } = await supabase
     .from("services")
-    .select("id, name, image_bucket, image_path, category_id, categories(id, name)");
+    .select("id, name, image_bucket, image_path, category_id, is_blocked, categories(id, name)")
+    .eq("is_blocked", false);
 
   return (
     <HomeView
