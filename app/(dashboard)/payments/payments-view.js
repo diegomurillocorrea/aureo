@@ -1,12 +1,18 @@
 "use client";
 
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { useState, useCallback, useEffect, useRef } from "react";
+import { useState, useCallback, useEffect, useMemo, useRef } from "react";
 import { ActionIconButton } from "@/components/action-icon-button";
+import {
+  FilterableTableHead,
+  TableMobileColumnFilters,
+  buildHeaderFilterProps,
+} from "@/components/table-header-filter";
 import {
   Calendar,
   Check,
   Copy,
+  CreditCard,
   Hash,
   LoaderCircle,
   MessageCircleMore,
@@ -15,9 +21,11 @@ import {
   Trash2,
   User,
 } from "lucide-react";
+import { useTableColumnFilters } from "@/hooks/use-table-column-filters";
 import { useBreakpoint } from "@/hooks/use-breakpoint";
 import {
   endOfDayEsSv,
+  formatDateEsSv,
   formatDateTimeEsSv,
   getElSalvadorParts,
   parseDateInputEsSv,
@@ -25,6 +33,10 @@ import {
   toDateInputValueEsSv,
 } from "@/lib/datetime";
 import { formatAmount } from "@/lib/money";
+import {
+  formatPaymentChannelLabel,
+  normalizePaymentChannelRef,
+} from "@/lib/payment-channel-label";
 import {
   tableHeadClass,
   tableHeadCellClass,
@@ -120,6 +132,14 @@ function getPaymentServiceLink(payment) {
   return typeof svc?.link === "string" ? svc.link.trim() : "";
 }
 
+function getPaymentChannel(payment) {
+  return normalizePaymentChannelRef(payment?.payment_channels);
+}
+
+function getPaymentChannelDisplay(payment) {
+  return formatPaymentChannelLabel(getPaymentChannel(payment));
+}
+
 function paymentMatchesSearch(payment, query) {
   const q = query.trim().toLowerCase();
   if (!q) return true;
@@ -128,6 +148,7 @@ function paymentMatchesSearch(payment, query) {
     getPaymentClientName(payment),
     getPaymentAccountNumber(payment),
     getPaymentServiceName(payment),
+    getPaymentChannelDisplay(payment),
     getPaymentStatusLabel(payment?.status),
     formatAmount(payment.total_amount),
     formatAmount(payment.commission),
@@ -638,6 +659,18 @@ function PaymentMobileCard({
         />
       </div>
 
+      <div className="border-t border-marea/15">
+        <PaymentMobileInfoRow
+          icon={<CreditCard className="h-4 w-4" />}
+          label="Canal"
+          value={getPaymentChannelDisplay(payment)}
+          copyValue={getPaymentChannelDisplay(payment)}
+          copyLabel="Copiar canal de pago"
+          onCopied={onCopied}
+          onCopyError={onCopyError}
+        />
+      </div>
+
       <div className="px-4 py-3">
         <div className="grid grid-cols-2 overflow-hidden rounded-xl bg-bruma/70">
           <div className="px-3 py-3">
@@ -835,7 +868,12 @@ function ServicioCell({ payment, onCopied, onCopyError }) {
   );
 }
 
-export function PaymentsView({ initialPayments, initialPaymentMethods, fetchError }) {
+export function PaymentsView({
+  initialPayments,
+  initialPaymentMethods,
+  initialPaymentChannels,
+  fetchError,
+}) {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -881,9 +919,49 @@ export function PaymentsView({ initialPayments, initialPaymentMethods, fetchErro
     !periodRange
       ? []
       : allPayments.filter((payment) => isPaymentInRange(payment, periodRange));
-  const filteredPayments = payments.filter((payment) =>
+  const searchedPayments = payments.filter((payment) =>
     paymentMatchesSearch(payment, searchQuery)
   );
+  const paymentFilterColumns = useMemo(
+    () => [
+      {
+        id: "service",
+        label: "Servicio",
+        getValue: (payment) => getPaymentServiceName(payment),
+      },
+      {
+        id: "channel",
+        label: "Canal",
+        getValue: (payment) => getPaymentChannelDisplay(payment),
+      },
+      {
+        id: "amount",
+        label: "Monto",
+        getValue: (payment) => formatAmount(payment.total_amount),
+      },
+      {
+        id: "commission",
+        label: "Comisión",
+        getValue: (payment) => formatAmount(payment.commission),
+      },
+      {
+        id: "status",
+        label: "Estado",
+        getValue: (payment) => getPaymentStatusLabel(payment?.status),
+      },
+      {
+        id: "date",
+        label: "Fecha",
+        getValue: (payment) => formatDateEsSv(payment.created_at),
+      },
+    ],
+    []
+  );
+  const columnFilters = useTableColumnFilters({
+    rows: searchedPayments,
+    columns: paymentFilterColumns,
+  });
+  const filteredPayments = columnFilters.filteredRows;
   const periodSpentTotal = filteredPayments.reduce((sum, payment) => {
     const amount = Number(payment.total_amount);
     if (Number.isNaN(amount)) return sum;
@@ -1317,33 +1395,41 @@ export function PaymentsView({ initialPayments, initialPaymentMethods, fetchErro
       )}
 
       {payments.length > 0 && (
-        <div className="relative shrink-0">
-          <label htmlFor="payment-search" className="sr-only">
-            Buscar pagos por cliente, ID de servicio, estado o monto
-          </label>
-          <input
-            id="payment-search"
-            type="search"
-            value={searchQuery}
-            onChange={handleSearchChange}
-            placeholder="Buscar por cliente, ID de servicio, estado o monto..."
-            className="w-full rounded-full border border-marea/30 bg-crema pl-10 pr-4 py-2.5 text-tinta placeholder-marea/60 transition-all duration-200 focus:border-marea focus:outline-none focus:ring-2 focus:ring-marea/20"
-            aria-label="Buscar pagos por cliente, ID de servicio, estado o monto"
-          />
-          <svg
-            className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-marea"
-            fill="none"
-            stroke="currentColor"
-            viewBox="0 0 24 24"
-            aria-hidden
-          >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth={2}
-              d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
+        <div className="flex shrink-0 flex-col gap-2 tablet:flex-row tablet:items-center">
+          <div className="relative min-w-0 flex-1">
+            <label htmlFor="payment-search" className="sr-only">
+              Buscar pagos por cliente, ID de servicio, canal, estado o monto
+            </label>
+            <input
+              id="payment-search"
+              type="search"
+              value={searchQuery}
+              onChange={handleSearchChange}
+              placeholder="Buscar por cliente, ID de servicio, canal, estado o monto..."
+              className="w-full rounded-full border border-marea/30 bg-crema pl-10 pr-4 py-2.5 text-tinta placeholder-marea/60 transition-all duration-200 focus:border-marea focus:outline-none focus:ring-2 focus:ring-marea/20"
+              aria-label="Buscar pagos por cliente, ID de servicio, canal, estado o monto"
             />
-          </svg>
+            <svg
+              className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-marea"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+              aria-hidden
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={2}
+                d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
+              />
+            </svg>
+          </div>
+          {isMobile ? (
+            <TableMobileColumnFilters
+              columns={paymentFilterColumns}
+              filters={columnFilters}
+            />
+          ) : null}
         </div>
       )}
 
@@ -1386,7 +1472,7 @@ export function PaymentsView({ initialPayments, initialPaymentMethods, fetchErro
                 : "No hay pagos en el período seleccionado."}
             </p>
           </div>
-        ) : filteredPayments.length === 0 ? (
+        ) : searchedPayments.length === 0 ? (
           <div
             className="flex flex-col items-center justify-center gap-4 px-4 py-16 text-center"
             role="status"
@@ -1394,6 +1480,23 @@ export function PaymentsView({ initialPayments, initialPaymentMethods, fetchErro
             <p className="text-sm text-tinta lg:text-marea">
               No se encontraron pagos que coincidan con la búsqueda.
             </p>
+          </div>
+        ) : filteredPayments.length === 0 ? (
+          <div
+            className="flex flex-col items-center justify-center gap-4 px-4 py-16 text-center"
+            role="status"
+          >
+            <p className="text-sm text-tinta lg:text-marea">
+              No se encontraron resultados con los filtros de columna.
+            </p>
+            <button
+              type="button"
+              onClick={() => columnFilters.clearAllFilters()}
+              className="inline-flex h-11 items-center justify-center rounded-xl border border-marea/20 bg-crema px-5 text-sm font-medium text-tinta transition-all hover:bg-crema"
+              aria-label="Limpiar filtros de columna"
+            >
+              Limpiar filtros
+            </button>
           </div>
         ) : isMobile ? (
           <ul className="flex flex-col gap-4 bg-bruma/40 p-4">
@@ -1414,12 +1517,13 @@ export function PaymentsView({ initialPayments, initialPaymentMethods, fetchErro
             <table className="w-full table-fixed text-sm" role="grid">
               <colgroup>
                 <col className="w-12" />
-                <col className="w-[28%]" />
+                <col className="w-[22%]" />
+                <col className="w-[16%]" />
+                <col className="w-[10%]" />
+                <col className="w-[10%]" />
                 <col className="w-[11%]" />
-                <col className="w-[11%]" />
+                <col className="w-[16%]" />
                 <col className="w-[12%]" />
-                <col className="w-[19%]" />
-                <col className="w-[13%]" />
               </colgroup>
               <thead className={tableHeadClass}>
                 <tr className="border-b border-bruma">
@@ -1429,36 +1533,40 @@ export function PaymentsView({ initialPayments, initialPaymentMethods, fetchErro
                   >
                     #
                   </th>
-                  <th
+                  <FilterableTableHead
+                    label="Servicio"
                     className={`${tableHeadCellClass} px-4 py-4 text-left font-semibold text-tinta tablet:px-5 tablet:py-4.5`}
-                    scope="col"
-                  >
-                    Servicio
-                  </th>
-                  <th
+                    filter={buildHeaderFilterProps(columnFilters, "service", "Servicio")}
+                  />
+                  <FilterableTableHead
+                    label="Canal"
+                    className={`${tableHeadCellClass} px-4 py-4 text-left font-semibold text-tinta tablet:px-5 tablet:py-4.5`}
+                    filter={buildHeaderFilterProps(columnFilters, "channel", "Canal")}
+                  />
+                  <FilterableTableHead
+                    label="Monto"
+                    align="center"
                     className={`${tableHeadCellClass} px-4 py-4 text-center font-semibold text-tinta tablet:px-5 tablet:py-4.5`}
-                    scope="col"
-                  >
-                    Monto
-                  </th>
-                  <th
+                    filter={buildHeaderFilterProps(columnFilters, "amount", "Monto")}
+                  />
+                  <FilterableTableHead
+                    label="Comisión"
+                    align="center"
                     className={`${tableHeadCellClass} px-4 py-4 text-center font-semibold text-tinta tablet:px-5 tablet:py-4.5`}
-                    scope="col"
-                  >
-                    Comisión
-                  </th>
-                  <th
+                    filter={buildHeaderFilterProps(columnFilters, "commission", "Comisión")}
+                  />
+                  <FilterableTableHead
+                    label="Estado"
+                    align="center"
                     className={`${tableHeadCellClass} px-4 py-4 text-center font-semibold text-tinta tablet:px-5 tablet:py-4.5`}
-                    scope="col"
-                  >
-                    Estado
-                  </th>
-                  <th
+                    filter={buildHeaderFilterProps(columnFilters, "status", "Estado")}
+                  />
+                  <FilterableTableHead
+                    label="Fecha / Hora"
+                    align="center"
                     className={`${tableHeadCellClass} px-4 py-4 text-center font-semibold text-tinta tablet:px-5 tablet:py-4.5`}
-                    scope="col"
-                  >
-                    Fecha / Hora
-                  </th>
+                    filter={buildHeaderFilterProps(columnFilters, "date", "Fecha")}
+                  />
                   <th
                     className={`${tableHeadCellClass} px-4 py-4 text-center font-semibold text-tinta tablet:px-5 tablet:py-4.5`}
                     scope="col"
@@ -1485,6 +1593,11 @@ export function PaymentsView({ initialPayments, initialPaymentMethods, fetchErro
                         onCopied={handleCopied}
                         onCopyError={handleCopyError}
                       />
+                    </td>
+                    <td className="min-w-0 px-4 py-4 text-left text-tinta tablet:px-5 tablet:py-4.5">
+                      <span className="block truncate" title={getPaymentChannelDisplay(payment)}>
+                        {getPaymentChannelDisplay(payment)}
+                      </span>
                     </td>
                     <td className="whitespace-nowrap px-4 py-4 text-center font-medium tabular-nums text-tinta tablet:px-5 tablet:py-4.5">
                       {formatAmount(payment.total_amount)}
@@ -1555,6 +1668,7 @@ export function PaymentsView({ initialPayments, initialPaymentMethods, fetchErro
           receipt={editReceipt}
           service={editService}
           paymentMethods={initialPaymentMethods ?? []}
+          paymentChannels={initialPaymentChannels ?? []}
           layout="modal"
           onClose={handleCloseEditPayment}
           onSaved={handleSavedEditPayment}

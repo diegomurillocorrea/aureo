@@ -3,6 +3,12 @@
 import { useRouter } from "next/navigation";
 import { useState, useCallback, useMemo, useEffect } from "react";
 import { TableEditDeleteActions } from "@/components/table-edit-delete-actions";
+import {
+  FilterableTableHead,
+  TableMobileColumnFilters,
+  buildHeaderFilterProps,
+} from "@/components/table-header-filter";
+import { useTableColumnFilters } from "@/hooks/use-table-column-filters";
 import { useBreakpoint } from "@/hooks/use-breakpoint";
 import { formatDateEsSv } from "@/lib/datetime";
 import {
@@ -55,7 +61,7 @@ export function UsersView({ initialUsers, fetchError }) {
 
   const isEditing = formOpen && formOpen !== "create";
 
-  const filteredUsers = useMemo(() => {
+  const searchedUsers = useMemo(() => {
     if (!searchQuery.trim()) return users;
     const q = searchQuery.trim().toLowerCase();
     return users.filter(
@@ -64,6 +70,33 @@ export function UsersView({ initialUsers, fetchError }) {
         (u.full_name ?? "").toLowerCase().includes(q)
     );
   }, [users, searchQuery]);
+
+  const filterColumns = useMemo(
+    () => [
+      {
+        id: "name",
+        label: "Nombre",
+        getValue: (user) => user.full_name || "—",
+      },
+      { id: "email", label: "Correo", getValue: (user) => user.email },
+      {
+        id: "role",
+        label: "Rol",
+        getValue: (user) => user.role_name || "Sin rol",
+      },
+      {
+        id: "created",
+        label: "Creado",
+        getValue: (user) => formatDateEsSv(user.created_at),
+      },
+    ],
+    []
+  );
+  const columnFilters = useTableColumnFilters({
+    rows: searchedUsers,
+    columns: filterColumns,
+  });
+  const filteredUsers = columnFilters.filteredRows;
 
   const openCreate = useCallback(() => {
     setFormOpen("create");
@@ -190,33 +223,41 @@ export function UsersView({ initialUsers, fetchError }) {
       )}
 
       {users.length > 0 && (
-        <div className="relative shrink-0">
-          <label htmlFor="user-search" className="sr-only">
-            Buscar por nombre o correo
-          </label>
-          <input
-            id="user-search"
-            type="search"
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Buscar por nombre o correo..."
-            className="w-full rounded-full border border-marea/30 bg-crema pl-10 pr-4 py-2.5 text-tinta placeholder-marea/60 transition-all duration-200 focus:border-marea focus:outline-none focus:ring-2 focus:ring-marea/20"
-            aria-label="Buscar usuarios por nombre o correo"
-          />
-          <svg
-            className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-marea"
-            fill="none"
-            stroke="currentColor"
-            viewBox="0 0 24 24"
-            aria-hidden
-          >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth={2}
-              d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
+        <div className="flex shrink-0 flex-col gap-2 tablet:flex-row tablet:items-center">
+          <div className="relative min-w-0 flex-1">
+            <label htmlFor="user-search" className="sr-only">
+              Buscar por nombre o correo
+            </label>
+            <input
+              id="user-search"
+              type="search"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Buscar por nombre o correo..."
+              className="w-full rounded-full border border-marea/30 bg-crema pl-10 pr-4 py-2.5 text-tinta placeholder-marea/60 transition-all duration-200 focus:border-marea focus:outline-none focus:ring-2 focus:ring-marea/20"
+              aria-label="Buscar usuarios por nombre o correo"
             />
-          </svg>
+            <svg
+              className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-marea"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+              aria-hidden
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={2}
+                d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
+              />
+            </svg>
+          </div>
+          {isMobile ? (
+            <TableMobileColumnFilters
+              columns={filterColumns}
+              filters={columnFilters}
+            />
+          ) : null}
         </div>
       )}
 
@@ -258,7 +299,7 @@ export function UsersView({ initialUsers, fetchError }) {
               </button>
             )}
           </div>
-        ) : filteredUsers.length === 0 ? (
+        ) : searchedUsers.length === 0 ? (
           <div className="flex flex-col items-center justify-center gap-5 px-4 py-20 text-center">
             <p className="text-sm text-tinta lg:text-marea">
               No se encontraron usuarios con ese criterio de búsqueda.
@@ -270,6 +311,20 @@ export function UsersView({ initialUsers, fetchError }) {
               aria-label="Limpiar búsqueda"
             >
               Limpiar búsqueda
+            </button>
+          </div>
+        ) : filteredUsers.length === 0 ? (
+          <div className="flex flex-col items-center justify-center gap-5 px-4 py-20 text-center">
+            <p className="text-sm text-tinta lg:text-marea">
+              No se encontraron resultados con los filtros de columna.
+            </p>
+            <button
+              type="button"
+              onClick={() => columnFilters.clearAllFilters()}
+              className="inline-flex h-11 items-center justify-center rounded-xl border border-marea/20 bg-crema px-5 text-sm font-medium text-tinta transition-all hover:bg-crema"
+              aria-label="Limpiar filtros de columna"
+            >
+              Limpiar filtros
             </button>
           </div>
         ) : isMobile ? (
@@ -316,18 +371,26 @@ export function UsersView({ initialUsers, fetchError }) {
                   <th className="hidden w-12 px-2 py-3.5 font-semibold text-tinta lg:table-cell tablet:px-4" scope="col">
                     #
                   </th>
-                  <th className="px-4 py-3.5 font-semibold text-tinta tablet:px-6">
-                    Nombre
-                  </th>
-                  <th className="hidden px-4 py-3.5 font-semibold text-tinta lg:table-cell tablet:px-6">
-                    Correo
-                  </th>
-                  <th className="px-4 py-3.5 font-semibold text-tinta tablet:px-6">
-                    Rol
-                  </th>
-                  <th className="hidden px-4 py-3.5 font-semibold text-tinta lg:table-cell tablet:px-6">
-                    Creado
-                  </th>
+                  <FilterableTableHead
+                    label="Nombre"
+                    className="px-4 py-3.5 font-semibold text-tinta tablet:px-6"
+                    filter={buildHeaderFilterProps(columnFilters, "name", "Nombre")}
+                  />
+                  <FilterableTableHead
+                    label="Correo"
+                    className="hidden px-4 py-3.5 font-semibold text-tinta lg:table-cell tablet:px-6"
+                    filter={buildHeaderFilterProps(columnFilters, "email", "Correo")}
+                  />
+                  <FilterableTableHead
+                    label="Rol"
+                    className="px-4 py-3.5 font-semibold text-tinta tablet:px-6"
+                    filter={buildHeaderFilterProps(columnFilters, "role", "Rol")}
+                  />
+                  <FilterableTableHead
+                    label="Creado"
+                    className="hidden px-4 py-3.5 font-semibold text-tinta lg:table-cell tablet:px-6"
+                    filter={buildHeaderFilterProps(columnFilters, "created", "Creado")}
+                  />
                   {(canEdit || canDelete) && (
                   <th className="px-4 py-3.5 font-semibold text-tinta tablet:px-6">
                     Acciones

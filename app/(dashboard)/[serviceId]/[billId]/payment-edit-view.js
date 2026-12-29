@@ -24,6 +24,7 @@ import {
 } from "../../payments/constants";
 import { usePermissions } from "../../permissions-provider";
 import { useIsMobile } from "@/hooks/use-breakpoint";
+import { formatPaymentChannelLabel } from "@/lib/payment-channel-label";
 
 const inputClassName =
   "w-full rounded-xl border border-marea/20 bg-crema px-4 py-3 text-tinta placeholder-marea/60 transition-all duration-200 focus:border-marea focus:outline-none focus:ring-2 focus:ring-marea/20 disabled:opacity-50      ";
@@ -155,6 +156,7 @@ export function PaymentEditView({
   receipt,
   service,
   paymentMethods,
+  paymentChannels = [],
   layout = "page",
   onClose = null,
   onSaved = null,
@@ -169,6 +171,7 @@ export function PaymentEditView({
   const commissionId = useId();
   const commissionSwitchId = useId();
   const methodId = useId();
+  const channelId = useId();
   const proofId = useId();
   const dateId = useId();
   const statusId = useId();
@@ -199,6 +202,9 @@ export function PaymentEditView({
   );
   const [paymentMethodId, setPaymentMethodId] = useState(
     () => payment?.payment_method_id ?? ""
+  );
+  const [paymentChannelId, setPaymentChannelId] = useState(
+    () => payment?.payment_channel_id ?? ""
   );
   const [createdAt, setCreatedAt] = useState(() =>
     toDateInputValueEsSv(payment?.created_at)
@@ -328,6 +334,11 @@ export function PaymentEditView({
     setFormError(null);
   };
 
+  const handleChannelChange = (event) => {
+    setPaymentChannelId(event.target.value);
+    setFormError(null);
+  };
+
   const handleDateChange = (event) => {
     setCreatedAt(event.target.value);
     setFormError(null);
@@ -452,6 +463,7 @@ export function PaymentEditView({
       receipt_id: receipt.id,
       total_amount: totalAmount,
       payment_method_id: paymentMethodId,
+      payment_channel_id: paymentChannelId || null,
       status,
       created_at: createdAtIso,
       add_commission: isCommissionEnabled,
@@ -566,7 +578,7 @@ export function PaymentEditView({
             </div>
           </div>
 
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <div className="grid grid-cols-3 gap-3">
             <div>
               <label
                 htmlFor={methodId}
@@ -589,6 +601,30 @@ export function PaymentEditView({
                 {(paymentMethods ?? []).map((method) => (
                   <option key={method.id} value={method.id}>
                     {method.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div>
+              <label
+                htmlFor={channelId}
+                className="mb-1.5 block text-sm font-medium text-tinta"
+              >
+                Canal de pago
+              </label>
+              <select
+                id={channelId}
+                value={paymentChannelId}
+                onChange={handleChannelChange}
+                disabled={!canInteract}
+                className={inputClassName}
+                aria-label="Canal de pago"
+              >
+                <option value="">Sin canal</option>
+                {(paymentChannels ?? []).map((channel) => (
+                  <option key={channel.id} value={channel.id}>
+                    {formatPaymentChannelLabel(channel)}
                   </option>
                 ))}
               </select>
@@ -644,12 +680,12 @@ export function PaymentEditView({
                       </button>
                     </div>
                   ) : (
-                    <div className="flex items-center gap-2">
+                    <div className="flex min-w-0 flex-wrap items-center gap-2">
                       <button
                         type="button"
                         onClick={() => proofInputRef.current?.click()}
                         disabled={!canInteract}
-                        className={`${inputClassName} flex flex-1 items-center justify-center gap-2 text-sm font-medium text-tinta lg:text-marea hover:border-marea hover:text-tinta `}
+                        className={`${inputClassName} flex min-w-0 flex-1 items-center justify-center gap-2 text-sm font-medium text-tinta lg:text-marea hover:border-marea hover:text-tinta `}
                         aria-label="Adjuntar comprobante"
                       >
                         <Upload className="h-4 w-4 shrink-0" aria-hidden />

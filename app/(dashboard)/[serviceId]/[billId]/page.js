@@ -76,11 +76,11 @@ async function PaymentEditPageContent({ serviceId, billId, paymentId }) {
 
   const supabase = await createClient();
 
-  const [paymentResult, methodsResult] = await Promise.all([
+  const [paymentResult, methodsResult, channelsResult] = await Promise.all([
     supabase
       .from("payments")
       .select(
-        "id, receipt_id, payment_method_id, total_amount, commission, status, proof_bucket, proof_path, created_at, receipts(id, account_receipt_number, service_id, clients(name, last_name), services(id, name, link, image_bucket, image_path))"
+        "id, receipt_id, payment_method_id, payment_channel_id, total_amount, commission, status, proof_bucket, proof_path, created_at, receipts(id, account_receipt_number, service_id, clients(name, last_name), services(id, name, link, image_bucket, image_path))"
       )
       .eq("id", paymentId)
       .maybeSingle(),
@@ -88,6 +88,10 @@ async function PaymentEditPageContent({ serviceId, billId, paymentId }) {
       .from("payment_methods")
       .select("id, name")
       .order("name", { ascending: true }),
+    supabase
+      .from("payment_channels")
+      .select("id, type, last_four, bank_name")
+      .order("created_at", { ascending: false }),
   ]);
 
   if (paymentResult.error || !paymentResult.data) {
@@ -152,6 +156,7 @@ async function PaymentEditPageContent({ serviceId, billId, paymentId }) {
       receipt={receipt}
       service={joinedService}
       paymentMethods={methodsResult.error ? [] : methodsResult.data ?? []}
+      paymentChannels={channelsResult.error ? [] : channelsResult.data ?? []}
     />
   );
 }
@@ -164,7 +169,7 @@ async function PaymentRegisterPageContent({ serviceId, billId }) {
 
   const supabase = await createClient();
 
-  const [serviceResult, receiptResult, methodsResult] = await Promise.all([
+  const [serviceResult, receiptResult, methodsResult, channelsResult] = await Promise.all([
     supabase
       .from("services")
       .select("id, name, link, image_bucket, image_path")
@@ -184,6 +189,10 @@ async function PaymentRegisterPageContent({ serviceId, billId }) {
       .from("payment_methods")
       .select("id, name")
       .order("name", { ascending: true }),
+    supabase
+      .from("payment_channels")
+      .select("id, type, last_four, bank_name")
+      .order("created_at", { ascending: false }),
   ]);
 
   if (serviceResult.error || !serviceResult.data) notFound();
@@ -218,6 +227,7 @@ async function PaymentRegisterPageContent({ serviceId, billId }) {
       receipt={receipt}
       service={service}
       paymentMethods={methodsResult.error ? [] : methodsResult.data ?? []}
+      paymentChannels={channelsResult.error ? [] : channelsResult.data ?? []}
     />
   );
 }

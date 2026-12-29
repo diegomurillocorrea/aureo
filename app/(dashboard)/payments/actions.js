@@ -12,6 +12,26 @@ import {
   PAYMENT_STATUS_SENT,
 } from "./constants";
 
+/**
+ * @param {import("@supabase/supabase-js").SupabaseClient} supabase
+ * @param {string | null | undefined} paymentChannelId
+ * @returns {Promise<{ error: string | null; id: string | null }>}
+ */
+async function resolvePaymentChannelId(supabase, paymentChannelId) {
+  const id = typeof paymentChannelId === "string" ? paymentChannelId.trim() : "";
+  if (!id) return { error: null, id: null };
+
+  const { data, error } = await supabase
+    .from("payment_channels")
+    .select("id")
+    .eq("id", id)
+    .maybeSingle();
+
+  if (error) return { error: error.message, id: null };
+  if (!data) return { error: "El canal de pago no es válido.", id: null };
+  return { error: null, id: data.id };
+}
+
 const SEARCH_DEBOUNCE_MIN_LENGTH = 2;
 const SEARCH_RECEIPTS_LIMIT = 25;
 
@@ -139,7 +159,7 @@ export async function getServicesForConsultaAction() {
 }
 
 /**
- * @param {{ receipt_id: string; total_amount: number; payment_method_id: string; status?: number; created_at?: string; add_commission?: boolean; custom_commission?: number | null }} payload
+ * @param {{ receipt_id: string; total_amount: number; payment_method_id: string; payment_channel_id?: string | null; status?: number; created_at?: string; add_commission?: boolean; custom_commission?: number | null }} payload
  * @returns {Promise<{ error: string | null; id?: string | null }>}
  */
 export async function createPaymentAction(payload) {
@@ -180,10 +200,20 @@ export async function createPaymentAction(payload) {
     ? custom_commission ?? computeCommission(total_amount)
     : 0;
 
+  const supabase = await createClient();
+  const channelResult = await resolvePaymentChannelId(
+    supabase,
+    payload.payment_channel_id
+  );
+  if (channelResult.error) {
+    return { error: channelResult.error };
+  }
+
   const insertPayload = {
     receipt_id,
     total_amount,
     payment_method_id,
+    payment_channel_id: channelResult.id,
     status,
     commission: finalCommission,
   };
@@ -191,7 +221,6 @@ export async function createPaymentAction(payload) {
     insertPayload.created_at = created_at;
   }
 
-  const supabase = await createClient();
   const { data, error } = await supabase
     .from("payments")
     .insert(insertPayload)
@@ -209,7 +238,7 @@ export async function createPaymentAction(payload) {
 
 /**
  * @param {string} id
- * @param {{ receipt_id: string; total_amount: number; payment_method_id: string; status?: number; created_at?: string; add_commission?: boolean; custom_commission?: number | null }} payload
+ * @param {{ receipt_id: string; total_amount: number; payment_method_id: string; payment_channel_id?: string | null; status?: number; created_at?: string; add_commission?: boolean; custom_commission?: number | null }} payload
  * @returns {Promise<{ error: string | null }>}
  */
 export async function updatePaymentAction(id, payload) {
@@ -255,10 +284,20 @@ export async function updatePaymentAction(id, payload) {
     ? custom_commission ?? computeCommission(total_amount)
     : 0;
 
+  const supabase = await createClient();
+  const channelResult = await resolvePaymentChannelId(
+    supabase,
+    payload.payment_channel_id
+  );
+  if (channelResult.error) {
+    return { error: channelResult.error };
+  }
+
   const updatePayload = {
     receipt_id,
     total_amount,
     payment_method_id,
+    payment_channel_id: channelResult.id,
     status,
     commission: finalCommission,
   };
@@ -266,7 +305,6 @@ export async function updatePaymentAction(id, payload) {
     updatePayload.created_at = created_at;
   }
 
-  const supabase = await createClient();
   const { error } = await supabase
     .from("payments")
     .update(updatePayload)

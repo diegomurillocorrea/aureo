@@ -3,8 +3,8 @@ const LOGO_CLARO_SRC = "/brand/aureo-logo-claro.png"
 
 export function AureoLogo({
   className = "",
-  width = 140,
-  height = 48,
+  width = 154,
+  height = 40,
   priority = false,
   variant = "tinta",
 }) {

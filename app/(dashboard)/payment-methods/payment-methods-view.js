@@ -3,6 +3,12 @@
 import { useRouter } from "next/navigation";
 import { useState, useCallback, useMemo } from "react";
 import { TableEditDeleteActions } from "@/components/table-edit-delete-actions";
+import {
+  FilterableTableHead,
+  TableMobileColumnFilters,
+  buildHeaderFilterProps,
+} from "@/components/table-header-filter";
+import { useTableColumnFilters } from "@/hooks/use-table-column-filters";
 import { useBreakpoint } from "@/hooks/use-breakpoint";
 import { formatDateEsSv } from "@/lib/datetime";
 import {
@@ -44,13 +50,30 @@ export function PaymentMethodsView({ initialPaymentMethods, fetchError }) {
 
   const isEditing = formOpen && formOpen !== "create";
 
-  const filteredPaymentMethods = useMemo(() => {
+  const searchedPaymentMethods = useMemo(() => {
     if (!searchQuery.trim()) return paymentMethods;
     const q = searchQuery.trim().toLowerCase();
     return paymentMethods.filter((m) =>
       (m.name ?? "").toLowerCase().includes(q)
     );
   }, [paymentMethods, searchQuery]);
+
+  const filterColumns = useMemo(
+    () => [
+      { id: "name", label: "Nombre", getValue: (method) => method.name },
+      {
+        id: "created",
+        label: "Creado",
+        getValue: (method) => formatDateEsSv(method.created_at),
+      },
+    ],
+    []
+  );
+  const columnFilters = useTableColumnFilters({
+    rows: searchedPaymentMethods,
+    columns: filterColumns,
+  });
+  const filteredPaymentMethods = columnFilters.filteredRows;
 
   const openCreate = useCallback(() => {
     setFormOpen("create");
@@ -174,33 +197,41 @@ export function PaymentMethodsView({ initialPaymentMethods, fetchError }) {
       )}
 
       {paymentMethods.length > 0 && (
-        <div className="relative shrink-0">
-          <label htmlFor="payment-method-search" className="sr-only">
-            Buscar por nombre del método de pago
-          </label>
-          <input
-            id="payment-method-search"
-            type="search"
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Buscar por nombre del método de pago..."
-            className="w-full rounded-full border border-marea/30 bg-crema pl-10 pr-4 py-2.5 text-tinta placeholder-marea/60 transition-all duration-200 focus:border-marea focus:outline-none focus:ring-2 focus:ring-marea/20"
-            aria-label="Buscar métodos de pago por nombre"
-          />
-          <svg
-            className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-marea"
-            fill="none"
-            stroke="currentColor"
-            viewBox="0 0 24 24"
-            aria-hidden
-          >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth={2}
-              d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
+        <div className="flex shrink-0 flex-col gap-2 tablet:flex-row tablet:items-center">
+          <div className="relative min-w-0 flex-1">
+            <label htmlFor="payment-method-search" className="sr-only">
+              Buscar por nombre del método de pago
+            </label>
+            <input
+              id="payment-method-search"
+              type="search"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Buscar por nombre del método de pago..."
+              className="w-full rounded-full border border-marea/30 bg-crema pl-10 pr-4 py-2.5 text-tinta placeholder-marea/60 transition-all duration-200 focus:border-marea focus:outline-none focus:ring-2 focus:ring-marea/20"
+              aria-label="Buscar métodos de pago por nombre"
             />
-          </svg>
+            <svg
+              className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-marea"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+              aria-hidden
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={2}
+                d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
+              />
+            </svg>
+          </div>
+          {isMobile ? (
+            <TableMobileColumnFilters
+              columns={filterColumns}
+              filters={columnFilters}
+            />
+          ) : null}
         </div>
       )}
 
@@ -240,7 +271,7 @@ export function PaymentMethodsView({ initialPaymentMethods, fetchError }) {
             </button>
             )}
           </div>
-        ) : filteredPaymentMethods.length === 0 ? (
+        ) : searchedPaymentMethods.length === 0 ? (
           <div className="flex flex-col items-center justify-center gap-5 px-4 py-20 text-center">
             <p className="text-sm text-tinta lg:text-marea">
               No se encontraron métodos de pago con ese criterio de búsqueda.
@@ -252,6 +283,20 @@ export function PaymentMethodsView({ initialPaymentMethods, fetchError }) {
               aria-label="Limpiar búsqueda"
             >
               Limpiar búsqueda
+            </button>
+          </div>
+        ) : filteredPaymentMethods.length === 0 ? (
+          <div className="flex flex-col items-center justify-center gap-5 px-4 py-20 text-center">
+            <p className="text-sm text-tinta lg:text-marea">
+              No se encontraron resultados con los filtros de columna.
+            </p>
+            <button
+              type="button"
+              onClick={() => columnFilters.clearAllFilters()}
+              className="inline-flex h-11 items-center justify-center rounded-xl border border-marea/20 bg-crema px-5 text-sm font-medium text-tinta transition-all hover:bg-crema"
+              aria-label="Limpiar filtros de columna"
+            >
+              Limpiar filtros
             </button>
           </div>
         ) : isMobile ? (
@@ -292,12 +337,16 @@ export function PaymentMethodsView({ initialPaymentMethods, fetchError }) {
                   <th className="w-12 px-2 py-3.5 font-semibold text-tinta tablet:px-4" scope="col">
                     #
                   </th>
-                  <th className="px-4 py-3.5 font-semibold text-tinta tablet:px-6">
-                    Nombre
-                  </th>
-                  <th className="px-4 py-3.5 font-semibold text-tinta tablet:px-6">
-                    Creado
-                  </th>
+                  <FilterableTableHead
+                    label="Nombre"
+                    className="px-4 py-3.5 font-semibold text-tinta tablet:px-6"
+                    filter={buildHeaderFilterProps(columnFilters, "name", "Nombre")}
+                  />
+                  <FilterableTableHead
+                    label="Creado"
+                    className="px-4 py-3.5 font-semibold text-tinta tablet:px-6"
+                    filter={buildHeaderFilterProps(columnFilters, "created", "Creado")}
+                  />
                   {(canEdit || canDelete) && (
                   <th className="px-4 py-3.5 font-semibold text-tinta tablet:px-6">
                     Acciones

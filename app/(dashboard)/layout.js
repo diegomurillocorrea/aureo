@@ -59,6 +59,7 @@ const NAV_ITEMS = [
   { href: "/services", label: "Servicios", resource: "services" },
   { href: "/categories", label: "Categorías", resource: "categories" },
   { href: "/payment-methods", label: "Métodos de pago", resource: "payment_methods" },
+  { href: "/payment-channels", label: "Canales de Pago", resource: "payment_channels" },
   { href: "/users", label: "Usuarios", resource: "users" },
   { href: "/roles", label: "Roles", resource: "roles" },
 ];
@@ -90,7 +91,7 @@ function NavContent({ pathname, onNavClick, hideLogo }) {
           >
             <AureoLogo
               variant="claro"
-              width={140}
+              width={154}
               height={40}
               className="h-10 w-auto max-w-[10rem] shrink-0 object-contain"
             />
@@ -308,7 +309,7 @@ export default function DashboardLayout({ children }) {
             >
               <AureoLogo
                 variant="claro"
-                width={120}
+                width={123}
                 height={32}
                 className="h-8 w-auto max-w-[8rem] shrink-0 object-contain"
               />

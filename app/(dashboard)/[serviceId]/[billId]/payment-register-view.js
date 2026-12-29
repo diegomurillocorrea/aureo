@@ -11,6 +11,7 @@ import {
 } from "../../payments/actions";
 import { usePermissions } from "../../permissions-provider";
 import { useIsMobile } from "@/hooks/use-breakpoint";
+import { formatPaymentChannelLabel } from "@/lib/payment-channel-label";
 
 const inputClassName =
   "w-full rounded-xl border border-marea/20 bg-crema px-4 py-3 text-tinta placeholder-marea/60 transition-all duration-200 focus:border-marea focus:outline-none focus:ring-2 focus:ring-marea/20 disabled:opacity-50      ";
@@ -145,6 +146,7 @@ export function PaymentRegisterView({
   receipt,
   service,
   paymentMethods,
+  paymentChannels = [],
 }) {
   const router = useRouter();
   const { can, isLoading: isPermissionsLoading } = usePermissions();
@@ -153,6 +155,7 @@ export function PaymentRegisterView({
   const commissionId = useId();
   const commissionSwitchId = useId();
   const methodId = useId();
+  const channelId = useId();
   const proofId = useId();
   const proofInputRef = useRef(null);
 
@@ -167,6 +170,7 @@ export function PaymentRegisterView({
   const [paymentMethodId, setPaymentMethodId] = useState(() =>
     getDefaultPaymentMethodId(paymentMethods)
   );
+  const [paymentChannelId, setPaymentChannelId] = useState("");
   const [proofFile, setProofFile] = useState(null);
   const [formError, setFormError] = useState(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -250,6 +254,11 @@ export function PaymentRegisterView({
     setFormError(null);
   };
 
+  const handleChannelChange = (event) => {
+    setPaymentChannelId(event.target.value);
+    setFormError(null);
+  };
+
   const handleProofChange = (event) => {
     const file = event.target.files?.[0] ?? null;
     setFormError(null);
@@ -323,6 +332,7 @@ export function PaymentRegisterView({
       receipt_id: receipt.id,
       total_amount: totalAmount,
       payment_method_id: paymentMethodId,
+      payment_channel_id: paymentChannelId || null,
       add_commission: isCommissionEnabled,
       custom_commission: isCommissionEnabled ? parsedCommission : null,
     });
@@ -488,7 +498,7 @@ export function PaymentRegisterView({
             </div>
           </div>
 
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <div className="grid grid-cols-3 gap-3">
             <div>
               <label
                 htmlFor={methodId}
@@ -511,6 +521,30 @@ export function PaymentRegisterView({
                 {(paymentMethods ?? []).map((method) => (
                   <option key={method.id} value={method.id}>
                     {method.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div>
+              <label
+                htmlFor={channelId}
+                className="mb-1.5 block text-sm font-medium text-tinta"
+              >
+                Canal de pago
+              </label>
+              <select
+                id={channelId}
+                value={paymentChannelId}
+                onChange={handleChannelChange}
+                disabled={isSubmitting || isSuccess || !canCreate}
+                className={inputClassName}
+                aria-label="Canal de pago"
+              >
+                <option value="">Sin canal</option>
+                {(paymentChannels ?? []).map((channel) => (
+                  <option key={channel.id} value={channel.id}>
+                    {formatPaymentChannelLabel(channel)}
                   </option>
                 ))}
               </select>

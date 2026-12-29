@@ -3,6 +3,12 @@
 import { useRouter } from "next/navigation";
 import { useState, useCallback, useMemo, useRef, useEffect } from "react";
 import { TableEditDeleteActions } from "@/components/table-edit-delete-actions";
+import {
+  FilterableTableHead,
+  TableMobileColumnFilters,
+  buildHeaderFilterProps,
+} from "@/components/table-header-filter";
+import { useTableColumnFilters } from "@/hooks/use-table-column-filters";
 import { useBreakpoint } from "@/hooks/use-breakpoint";
 import { formatDateEsSv } from "@/lib/datetime";
 import {
@@ -72,7 +78,7 @@ export function ServicesView({ initialServices, initialCategories = [], fetchErr
 
   const isEditing = formOpen && formOpen !== "create";
 
-  const filteredServices = useMemo(() => {
+  const searchedServices = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     const matched = !q
       ? services
@@ -83,6 +89,33 @@ export function ServicesView({ initialServices, initialCategories = [], fetchErr
         });
     return sortServicesByCategory(matched);
   }, [services, searchQuery]);
+
+  const filterColumns = useMemo(
+    () => [
+      { id: "name", label: "Nombre", getValue: (service) => service.name },
+      {
+        id: "category",
+        label: "Categoría",
+        getValue: (service) => getCategoryName(service) || "—",
+      },
+      {
+        id: "link",
+        label: "Link",
+        getValue: (service) => service.link || "—",
+      },
+      {
+        id: "created",
+        label: "Creado",
+        getValue: (service) => formatDateEsSv(service.created_at),
+      },
+    ],
+    []
+  );
+  const columnFilters = useTableColumnFilters({
+    rows: searchedServices,
+    columns: filterColumns,
+  });
+  const filteredServices = columnFilters.filteredRows;
 
   const openCreate = useCallback(() => {
     setFormOpen("create");
@@ -262,33 +295,41 @@ export function ServicesView({ initialServices, initialCategories = [], fetchErr
       )}
 
       {services.length > 0 && (
-        <div className="relative shrink-0">
-          <label htmlFor="service-search" className="sr-only">
-            Buscar por nombre o categoría del servicio
-          </label>
-          <input
-            id="service-search"
-            type="search"
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Buscar por nombre o categoría..."
-            className="w-full rounded-full border border-marea/30 bg-crema pl-10 pr-4 py-2.5 text-tinta placeholder-marea/60 transition-all duration-200 focus:border-marea focus:outline-none focus:ring-2 focus:ring-marea/20"
-            aria-label="Buscar servicios por nombre o categoría"
-          />
-          <svg
-            className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-marea"
-            fill="none"
-            stroke="currentColor"
-            viewBox="0 0 24 24"
-            aria-hidden
-          >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth={2}
-              d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
+        <div className="flex shrink-0 flex-col gap-2 tablet:flex-row tablet:items-center">
+          <div className="relative min-w-0 flex-1">
+            <label htmlFor="service-search" className="sr-only">
+              Buscar por nombre o categoría del servicio
+            </label>
+            <input
+              id="service-search"
+              type="search"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Buscar por nombre o categoría..."
+              className="w-full rounded-full border border-marea/30 bg-crema pl-10 pr-4 py-2.5 text-tinta placeholder-marea/60 transition-all duration-200 focus:border-marea focus:outline-none focus:ring-2 focus:ring-marea/20"
+              aria-label="Buscar servicios por nombre o categoría"
             />
-          </svg>
+            <svg
+              className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-marea"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+              aria-hidden
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={2}
+                d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
+              />
+            </svg>
+          </div>
+          {isMobile ? (
+            <TableMobileColumnFilters
+              columns={filterColumns}
+              filters={columnFilters}
+            />
+          ) : null}
         </div>
       )}
 
@@ -329,7 +370,7 @@ export function ServicesView({ initialServices, initialCategories = [], fetchErr
             </button>
             )}
           </div>
-        ) : filteredServices.length === 0 ? (
+        ) : searchedServices.length === 0 ? (
           <div className="flex flex-col items-center justify-center gap-5 px-4 py-20 text-center">
             <p className="text-sm text-tinta lg:text-marea">
               No se encontraron servicios con ese criterio de búsqueda.
@@ -341,6 +382,20 @@ export function ServicesView({ initialServices, initialCategories = [], fetchErr
               aria-label="Limpiar búsqueda"
             >
               Limpiar búsqueda
+            </button>
+          </div>
+        ) : filteredServices.length === 0 ? (
+          <div className="flex flex-col items-center justify-center gap-5 px-4 py-20 text-center">
+            <p className="text-sm text-tinta lg:text-marea">
+              No se encontraron resultados con los filtros de columna.
+            </p>
+            <button
+              type="button"
+              onClick={() => columnFilters.clearAllFilters()}
+              className="inline-flex h-11 items-center justify-center rounded-xl border border-marea/20 bg-crema px-5 text-sm font-medium text-tinta transition-all hover:bg-crema"
+              aria-label="Limpiar filtros de columna"
+            >
+              Limpiar filtros
             </button>
           </div>
         ) : isMobile ? (
@@ -415,18 +470,26 @@ export function ServicesView({ initialServices, initialCategories = [], fetchErr
                   <th className="hidden px-4 py-3.5 font-semibold text-tinta lg:table-cell tablet:px-6">
                     Imagen
                   </th>
-                  <th className="px-4 py-3.5 font-semibold text-tinta tablet:px-6">
-                    Nombre
-                  </th>
-                  <th className="px-4 py-3.5 font-semibold text-tinta tablet:px-6">
-                    Categoría
-                  </th>
-                  <th className="hidden px-4 py-3.5 font-semibold text-tinta lg:table-cell tablet:px-6">
-                    Link
-                  </th>
-                  <th className="hidden px-4 py-3.5 font-semibold text-tinta lg:table-cell tablet:px-6">
-                    Creado
-                  </th>
+                  <FilterableTableHead
+                    label="Nombre"
+                    className="px-4 py-3.5 font-semibold text-tinta tablet:px-6"
+                    filter={buildHeaderFilterProps(columnFilters, "name", "Nombre")}
+                  />
+                  <FilterableTableHead
+                    label="Categoría"
+                    className="px-4 py-3.5 font-semibold text-tinta tablet:px-6"
+                    filter={buildHeaderFilterProps(columnFilters, "category", "Categoría")}
+                  />
+                  <FilterableTableHead
+                    label="Link"
+                    className="hidden px-4 py-3.5 font-semibold text-tinta lg:table-cell tablet:px-6"
+                    filter={buildHeaderFilterProps(columnFilters, "link", "Link")}
+                  />
+                  <FilterableTableHead
+                    label="Creado"
+                    className="hidden px-4 py-3.5 font-semibold text-tinta lg:table-cell tablet:px-6"
+                    filter={buildHeaderFilterProps(columnFilters, "created", "Creado")}
+                  />
                   {(canEdit || canDelete) && (
                   <th className="px-4 py-3.5 font-semibold text-tinta tablet:px-6">
                     Acciones

@@ -66,10 +66,10 @@ function LoginForm() {
             aria-label="Aureo"
           >
             <AureoLogo
-              width={180}
-              height={56}
+              width={192}
+              height={50}
               priority
-              className="h-14 w-auto max-w-[12rem] object-contain"
+              className="h-auto w-48 object-contain"
             />
           </div>
           <p className="text-sm text-tinta lg:text-marea">
@@ -189,9 +189,9 @@ function LoginFallback() {
               aria-label="Aureo"
             >
               <AureoLogo
-                width={180}
-                height={56}
-                className="h-14 w-auto max-w-[12rem] object-contain"
+                width={192}
+                height={50}
+                className="h-auto w-48 object-contain"
               />
             </div>
             <p className="text-sm text-tinta lg:text-marea">Cargando…</p>
