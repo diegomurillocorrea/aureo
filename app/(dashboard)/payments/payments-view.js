@@ -5,6 +5,7 @@ import { useState, useCallback, useEffect, useMemo, useRef } from "react";
 import { ActionIconButton } from "@/components/action-icon-button";
 import {
   FilterableTableHead,
+  TableHeaderFilter,
   TableMobileColumnFilters,
   buildHeaderFilterProps,
 } from "@/components/table-header-filter";
@@ -495,7 +496,7 @@ function PaymentMobileInfoRow({
       </span>
       <div className="min-w-0 flex-1">
         <p className="text-xs font-medium text-marea">{label}</p>
-        <p className="truncate text-sm font-semibold text-tinta">{value}</p>
+        <p className="wrap-anywhere text-sm font-semibold text-tinta">{value}</p>
       </div>
       <CopyIconButton
         value={copyValue}
@@ -626,7 +627,7 @@ function PaymentMobileCard({
           {serviceName ? (
             <>
               <span className="h-5 w-px shrink-0 bg-marea/20" aria-hidden />
-              <p className="min-w-0 truncate text-sm font-semibold uppercase tracking-wide text-tinta">
+              <p className="min-w-0 wrap-anywhere text-sm font-semibold uppercase tracking-wide text-tinta">
                 {serviceName}
               </p>
             </>
@@ -821,7 +822,7 @@ function ServicioCell({ payment, onCopied, onCopyError }) {
   const imageUrl = getPaymentServiceImageUrl(payment);
 
   return (
-    <div className="flex min-w-0 items-start gap-3 text-left">
+    <div className="flex items-start gap-3 text-left">
       <ServiceImageThumb
         url={imageUrl}
         size="h-11 w-11 lg:h-10 lg:w-10"
@@ -829,14 +830,14 @@ function ServicioCell({ payment, onCopied, onCopyError }) {
         href={serviceLink}
         serviceName={serviceName || "servicio"}
       />
-      <div className="min-w-0 flex-1 space-y-1.5 leading-relaxed">
+      <div className="space-y-1.5 leading-relaxed">
         {serviceName ? (
-          <p className="truncate text-sm font-medium text-tinta">
+          <p className="text-sm font-medium text-tinta">
             {serviceName}
           </p>
         ) : null}
-        <div className="flex min-w-0 items-center gap-1">
-          <p className="min-w-0 truncate text-sm text-tinta lg:text-marea">
+        <div className="flex items-center gap-1">
+          <p className="text-sm text-tinta lg:text-marea">
             <span className="font-medium text-marea">
               Cliente:{" "}
             </span>
@@ -849,8 +850,8 @@ function ServicioCell({ payment, onCopied, onCopyError }) {
             onError={onCopyError}
           />
         </div>
-        <div className="flex min-w-0 items-center gap-1">
-          <p className="min-w-0 truncate text-sm text-tinta lg:text-marea">
+        <div className="flex items-center gap-1">
+          <p className="text-sm text-tinta lg:text-marea">
             <span className="font-medium text-marea">
               Número de servicio:{" "}
             </span>
@@ -928,6 +929,11 @@ export function PaymentsView({
         id: "service",
         label: "Servicio",
         getValue: (payment) => getPaymentServiceName(payment),
+      },
+      {
+        id: "client",
+        label: "Cliente",
+        getValue: (payment) => getPaymentClientName(payment),
       },
       {
         id: "channel",
@@ -1514,17 +1520,7 @@ export function PaymentsView({
           </ul>
         ) : (
           <div className={tableScrollBodyClass}>
-            <table className="w-full table-fixed text-sm" role="grid">
-              <colgroup>
-                <col className="w-12" />
-                <col className="w-[22%]" />
-                <col className="w-[16%]" />
-                <col className="w-[10%]" />
-                <col className="w-[10%]" />
-                <col className="w-[11%]" />
-                <col className="w-[16%]" />
-                <col className="w-[12%]" />
-              </colgroup>
+            <table className="w-full whitespace-nowrap text-sm" role="grid">
               <thead className={tableHeadClass}>
                 <tr className="border-b border-bruma">
                   <th
@@ -1533,42 +1529,56 @@ export function PaymentsView({
                   >
                     #
                   </th>
-                  <FilterableTableHead
-                    label="Servicio"
-                    className={`${tableHeadCellClass} px-4 py-4 text-left font-semibold text-tinta tablet:px-5 tablet:py-4.5`}
-                    filter={buildHeaderFilterProps(columnFilters, "service", "Servicio")}
-                  />
+                  <th
+                    className={`${tableHeadCellClass} px-3 py-4 text-left font-semibold text-tinta desktop:px-5 tablet:py-4.5`}
+                    scope="col"
+                  >
+                    <span className="flex items-center gap-4">
+                      <span className="inline-flex items-center gap-1">
+                        <span>Servicio</span>
+                        <TableHeaderFilter
+                          {...buildHeaderFilterProps(columnFilters, "service", "Servicio")}
+                        />
+                      </span>
+                      <span className="inline-flex items-center gap-1">
+                        <span>Cliente</span>
+                        <TableHeaderFilter
+                          {...buildHeaderFilterProps(columnFilters, "client", "Cliente")}
+                        />
+                      </span>
+                    </span>
+                  </th>
                   <FilterableTableHead
                     label="Canal"
-                    className={`${tableHeadCellClass} px-4 py-4 text-left font-semibold text-tinta tablet:px-5 tablet:py-4.5`}
+                    className={`${tableHeadCellClass} px-3 py-4 text-left font-semibold text-tinta desktop:px-5 tablet:py-4.5`}
                     filter={buildHeaderFilterProps(columnFilters, "channel", "Canal")}
                   />
                   <FilterableTableHead
                     label="Monto"
                     align="center"
-                    className={`${tableHeadCellClass} px-4 py-4 text-center font-semibold text-tinta tablet:px-5 tablet:py-4.5`}
+                    className={`${tableHeadCellClass} px-3 py-4 text-center font-semibold text-tinta desktop:px-5 tablet:py-4.5`}
                     filter={buildHeaderFilterProps(columnFilters, "amount", "Monto")}
                   />
                   <FilterableTableHead
                     label="Comisión"
                     align="center"
-                    className={`${tableHeadCellClass} px-4 py-4 text-center font-semibold text-tinta tablet:px-5 tablet:py-4.5`}
+                    className={`${tableHeadCellClass} px-3 py-4 text-center font-semibold text-tinta desktop:px-5 tablet:py-4.5`}
                     filter={buildHeaderFilterProps(columnFilters, "commission", "Comisión")}
                   />
                   <FilterableTableHead
                     label="Estado"
                     align="center"
-                    className={`${tableHeadCellClass} px-4 py-4 text-center font-semibold text-tinta tablet:px-5 tablet:py-4.5`}
+                    className={`${tableHeadCellClass} px-3 py-4 text-center font-semibold text-tinta desktop:px-5 tablet:py-4.5`}
                     filter={buildHeaderFilterProps(columnFilters, "status", "Estado")}
                   />
                   <FilterableTableHead
                     label="Fecha / Hora"
                     align="center"
-                    className={`${tableHeadCellClass} px-4 py-4 text-center font-semibold text-tinta tablet:px-5 tablet:py-4.5`}
+                    className={`${tableHeadCellClass} px-3 py-4 text-center font-semibold text-tinta desktop:px-5 tablet:py-4.5`}
                     filter={buildHeaderFilterProps(columnFilters, "date", "Fecha")}
                   />
                   <th
-                    className={`${tableHeadCellClass} px-4 py-4 text-center font-semibold text-tinta tablet:px-5 tablet:py-4.5`}
+                    className={`${tableHeadCellClass} px-3 py-4 text-center font-semibold text-tinta desktop:px-5 tablet:py-4.5`}
                     scope="col"
                   >
                     Acciones
@@ -1587,31 +1597,29 @@ export function PaymentsView({
                     >
                       {index + 1}
                     </td>
-                    <td className="min-w-0 px-4 py-4 text-left tablet:px-5 tablet:py-4.5">
+                    <td className="min-w-0 px-3 py-4 text-left desktop:px-5 tablet:py-4.5">
                       <ServicioCell
                         payment={payment}
                         onCopied={handleCopied}
                         onCopyError={handleCopyError}
                       />
                     </td>
-                    <td className="min-w-0 px-4 py-4 text-left text-tinta tablet:px-5 tablet:py-4.5">
-                      <span className="block truncate" title={getPaymentChannelDisplay(payment)}>
-                        {getPaymentChannelDisplay(payment)}
-                      </span>
+                    <td className="min-w-0 px-3 py-4 text-left text-tinta desktop:px-5 tablet:py-4.5">
+                      {getPaymentChannelDisplay(payment)}
                     </td>
-                    <td className="whitespace-nowrap px-4 py-4 text-center font-medium tabular-nums text-tinta tablet:px-5 tablet:py-4.5">
+                    <td className="whitespace-nowrap px-3 py-4 text-center font-medium tabular-nums text-tinta desktop:px-5 tablet:py-4.5">
                       {formatAmount(payment.total_amount)}
                     </td>
-                    <td className="whitespace-nowrap px-4 py-4 text-center tabular-nums text-marea tablet:px-5 tablet:py-4.5">
+                    <td className="whitespace-nowrap px-3 py-4 text-center tabular-nums text-marea desktop:px-5 tablet:py-4.5">
                       {formatAmount(payment.commission)}
                     </td>
-                    <td className="whitespace-nowrap px-4 py-4 text-center tablet:px-5 tablet:py-4.5">
+                    <td className="whitespace-nowrap px-3 py-4 text-center desktop:px-5 tablet:py-4.5">
                       <StatusBadge status={payment.status} />
                     </td>
-                    <td className="whitespace-nowrap px-4 py-4 text-center text-marea tablet:px-5 tablet:py-4.5">
+                    <td className="whitespace-nowrap px-3 py-4 text-center text-marea desktop:px-5 tablet:py-4.5">
                       {formatDateTimeEsSv(payment.created_at)}
                     </td>
-                    <td className="whitespace-nowrap px-4 py-4 text-center tablet:px-5 tablet:py-4.5">
+                    <td className="whitespace-nowrap px-3 py-4 text-center desktop:px-5 tablet:py-4.5">
                       <div className="flex w-full justify-center">
                         <PaymentActions
                           payment={payment}

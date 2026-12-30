@@ -33,6 +33,10 @@ function FilterChecklist({
     onApply(next);
   };
 
+  const handleSelectOnly = (value) => {
+    onApply(uniqueValues.length === 1 ? null : new Set([value]));
+  };
+
   const handleSelectAll = () => {
     onApply(null);
   };
@@ -76,18 +80,24 @@ function FilterChecklist({
           visibleValues.map((value) => {
             const checked = selectedSet.has(value);
             return (
-              <li key={value}>
-                <label className="flex cursor-pointer items-center gap-2 px-3 py-1.5 text-sm text-tinta hover:bg-bruma/60">
+              <li key={value} className="flex items-center hover:bg-bruma/60">
+                <label className="flex min-w-0 flex-1 cursor-pointer items-center gap-2 py-1.5 pl-3 text-sm text-tinta">
                   <input
                     type="checkbox"
                     checked={checked}
                     onChange={() => handleValueToggle(value)}
-                    className="h-4 w-4 rounded border-marea/40 text-marea focus:ring-marea/40"
+                    className="h-4 w-4 shrink-0 rounded border-marea/40 text-marea focus:ring-marea/40"
                   />
-                  <span className="min-w-0 truncate" title={value}>
-                    {value}
-                  </span>
+                  <span className="min-w-0 wrap-anywhere">{value}</span>
                 </label>
+                <button
+                  type="button"
+                  onClick={() => handleSelectOnly(value)}
+                  className="shrink-0 rounded px-3 py-1.5 text-xs font-medium text-marea hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-marea/50"
+                  aria-label={`Mostrar solo ${value}`}
+                >
+                  Solo
+                </button>
               </li>
             );
           })
